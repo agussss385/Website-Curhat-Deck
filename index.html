@@ -17,8 +17,35 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- Style Maskot CurhatBuddy, Ikon & Mode Terang/Gelap -->
+  <!-- Style Maskot CurhatBuddy, Ikon, Scrollbar & Mode Terang/Gelap -->
   <style>
+    [x-cloak] {
+      display: none !important;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .font-space {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Custom Scrollbar for Chat Window */
+    #chatWindow::-webkit-scrollbar {
+      width: 6px;
+    }
+    #chatWindow::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    #chatWindow::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    #chatWindow::-webkit-scrollbar-thumb:hover {
+      background: #ec4899;
+    }
+
     @keyframes buddyFloat {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
       50% { transform: translateY(-6px) rotate(1.2deg); }
@@ -95,6 +122,15 @@
     body.theme-light .border-slate-600 {
       border-color: #cbd5e1 !important;
     }
+    body.theme-light #chatWindow::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    body.theme-light #chatWindow::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+    }
+    body.theme-light #chatWindow::-webkit-scrollbar-thumb:hover {
+      background: #db2777;
+    }
     body.theme-light input,
     body.theme-light select,
     body.theme-light textarea {
@@ -127,6 +163,7 @@
 
   <!-- Toast Notification -->
   <div x-show="toast.show"
+       x-cloak
        x-transition:enter="transition ease-out duration-300 transform"
        x-transition:enter-start="translate-y-[-20px] opacity-0"
        x-transition:enter-end="translate-y-0 opacity-100"
@@ -186,12 +223,12 @@
           </div>
         </template>
 
-        <!-- Widget Tanggal, Bulan, Tahun & Jam WIB -->
+        <!-- Widget Tanggal, Bulan, Tahun & Jam:Menit:Detik WIB -->
         <div class="hidden xl:flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000] text-xs font-mono">
           <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-cyan-300"></i>
           <span class="text-slate-200 font-semibold" x-text="currentDateLabel"></span>
           <span class="text-slate-600">•</span>
-          <span class="text-yellow-300 font-black" x-text="currentTimeLabel"></span>
+          <span class="text-yellow-300 font-black tabular-nums" x-text="currentTimeLabel"></span>
         </div>
 
         <!-- Toggle Mode Terang / Gelap -->
@@ -383,7 +420,7 @@
             </div>
 
             <!-- Overlay Kunci Chat AI Sebelum Login -->
-            <div x-show="!studentUser" class="absolute inset-0 z-10 bg-slate-950/75 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center space-y-4">
+            <div x-show="!studentUser" x-cloak class="absolute inset-0 z-10 bg-slate-950/75 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center space-y-4">
               <span class="px-3 py-1 rounded-full bg-yellow-300 text-black text-xs font-black border-2 border-black shadow-[2px_2px_0px_0px_#000] inline-flex items-center gap-1.5">
                 <i data-lucide="lock" class="w-3.5 h-3.5"></i>
                 <span>Chat AI Terkunci</span>
@@ -587,7 +624,7 @@
           </div>
 
           <!-- Overlay Kunci Jadwal Booking Sebelum Login -->
-          <div x-show="!studentUser" class="absolute inset-0 z-10 bg-slate-950/75 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center space-y-4">
+          <div x-show="!studentUser" x-cloak class="absolute inset-0 z-10 bg-slate-950/75 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center space-y-4">
             <span class="px-3 py-1 rounded-full bg-pink-500 text-black text-xs font-black border-2 border-black shadow-[2px_2px_0px_0px_#000] inline-flex items-center gap-1.5">
               <i data-lucide="lock" class="w-3.5 h-3.5"></i>
               <span>Jadwal Booking Terkunci</span>
@@ -785,7 +822,7 @@
         </div>
 
         <!-- Info Akun Konselor Aktif -->
-        <div x-show="counselorUser" class="bg-slate-900 border-2 border-black rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div x-show="counselorUser" x-cloak class="bg-slate-900 border-2 border-black rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="flex items-center gap-2 text-slate-300">
             <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
             <span>Login sebagai konselor: <strong class="text-white" x-text="counselorUser?.name"></strong> (<span class="text-cyan-300" x-text="counselorUser?.email"></span>)</span>
@@ -811,6 +848,7 @@
 
   <!-- MODAL 1: Masuk / Daftar Mahasiswa -->
   <div x-show="authModal.isOpen"
+       x-cloak
        class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
        style="display: none;">
     <div @click.outside="closeAuthModal()" class="bg-slate-900 border-4 border-black rounded-3xl max-w-md w-full p-6 shadow-[8px_8px_0px_0px_#000] space-y-5">
@@ -879,6 +917,7 @@
 
   <!-- MODAL 2: Masuk / Daftar Konselor -->
   <div x-show="counselorAuthModal.isOpen"
+       x-cloak
        class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
        style="display: none;">
     <div @click.outside="closeCounselorAuthModal()" class="bg-slate-900 border-4 border-black rounded-3xl max-w-md w-full p-6 shadow-[8px_8px_0px_0px_#000] space-y-5">
@@ -953,6 +992,7 @@
 
   <!-- MODAL 3: Emergency SOS -->
   <div x-show="showSosModal"
+       x-cloak
        class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
        style="display: none;">
     <div @click.outside="showSosModal = false" class="bg-slate-900 border-4 border-black rounded-3xl max-w-md w-full p-6 shadow-[8px_8px_0px_0px_#000] space-y-4">
