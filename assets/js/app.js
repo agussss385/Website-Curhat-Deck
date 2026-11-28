@@ -432,6 +432,11 @@ function appData() {
     // State Mode Terang / Gelap
     theme: "dark",
 
+    // State Jam & Tanggal Real-Time (WIB)
+    currentDateLabel: "",
+    currentTimeLabel: "",
+    _clockTimer: null,
+
     // State Tambahan: Mikrofon, Maskot Responsif, Salin & Dashboard Konselor
     isListening: false,
     speechSupported:
@@ -561,8 +566,49 @@ function appData() {
       this.refreshIcons();
     },
 
+    updateClock() {
+      const now = new Date();
+      try {
+        this.currentDateLabel = new Intl.DateTimeFormat("id-ID", {
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          timeZone: "Asia/Jakarta"
+        }).format(now);
+
+        const hm = new Intl.DateTimeFormat("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+          timeZone: "Asia/Jakarta"
+        })
+          .format(now)
+          .replace(".", ":");
+
+        this.currentTimeLabel = `${hm} WIB`;
+      } catch (_) {
+        this.currentDateLabel = now.toLocaleDateString("id-ID");
+        this.currentTimeLabel = now.toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+    },
+
+    startClock() {
+      this.updateClock();
+      if (this._clockTimer) {
+        clearInterval(this._clockTimer);
+      }
+      this._clockTimer = setInterval(() => {
+        this.updateClock();
+      }, 15000);
+    },
+
     init() {
       this.initTheme();
+      this.startClock();
 
       const savedStudent = loadActiveStudentSession();
       if (savedStudent) {
