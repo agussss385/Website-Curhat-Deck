@@ -2,7 +2,7 @@
 // 1. KONFIGURASI & HELPER AI CHAT CURHATBUDDY
 // ==========================================
 const DEFAULT_WEBHOOK_URL =
-  "https://URL-HTTPS-N8N-KAMU/webhook/curhatdeck-router";
+  "http://localhost:5678/webhook/curhatdeck-router";
 
 const STUDENT_ACCOUNTS_STORAGE_KEY = "curhatdeck_student_accounts_v1";
 const STUDENT_SESSION_STORAGE_KEY = "curhatdeck_student_session_v1";
