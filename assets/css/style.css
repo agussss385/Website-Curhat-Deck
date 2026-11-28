@@ -24,3 +24,14 @@ body {
 #chatWindow::-webkit-scrollbar-thumb:hover {
   background: #ec4899;
 }
+
+/* Scrollbar Chat Window saat Mode Terang */
+body.theme-light #chatWindow::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+body.theme-light #chatWindow::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+body.theme-light #chatWindow::-webkit-scrollbar-thumb:hover {
+  background: #db2777;
+}
