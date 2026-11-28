@@ -274,6 +274,7 @@ const STUDENT_ACCOUNTS_STORAGE_KEY = "curhatdeck_student_accounts_v1";
 const STUDENT_SESSION_STORAGE_KEY = "curhatdeck_student_session_v1";
 const COUNSELOR_ACCOUNTS_STORAGE_KEY = "curhatdeck_counselor_accounts_v1";
 const COUNSELOR_SESSION_STORAGE_KEY = "curhatdeck_counselor_session_v1";
+const THEME_STORAGE_KEY = "curhatdeck_theme_v1";
 
 function loadStudentAccounts() {
   try {
@@ -428,6 +429,9 @@ function appData() {
       }
     },
 
+    // State Mode Terang / Gelap
+    theme: "dark",
+
     // State Tambahan: Mikrofon, Maskot Responsif, Salin & Dashboard Konselor
     isListening: false,
     speechSupported:
@@ -455,6 +459,10 @@ function appData() {
       "Kalau kepala udah penuh, tumpahin aja pelan-pelan di sini tanpa nahan sendiri."
     ],
     groundingIndex: 0,
+
+    get isDark() {
+      return this.theme !== "light";
+    },
 
     get buddyBubbleText() {
       if (this.isListening) {
@@ -518,7 +526,44 @@ function appData() {
       });
     },
 
+    initTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved === "light" || saved === "dark") {
+          this.theme = saved;
+        } else if (
+          typeof window !== "undefined" &&
+          window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: light)").matches
+        ) {
+          this.theme = "light";
+        }
+      } catch (_) {}
+      this.applyThemeClass();
+    },
+
+    applyThemeClass() {
+      if (typeof document === "undefined") return;
+      const isLight = this.theme === "light";
+      document.documentElement.classList.toggle("light", isLight);
+      document.body.classList.toggle("theme-light", isLight);
+    },
+
+    toggleTheme() {
+      this.theme = this.theme === "light" ? "dark" : "light";
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, this.theme);
+      } catch (_) {}
+      this.applyThemeClass();
+      this.showToast(
+        this.theme === "light" ? "Mode Terang aktif ☀️" : "Mode Gelap aktif 🌙"
+      );
+      this.refreshIcons();
+    },
+
     init() {
+      this.initTheme();
+
       const savedStudent = loadActiveStudentSession();
       if (savedStudent) {
         this.studentUser = savedStudent;
