@@ -145,20 +145,36 @@
       <div class="space-y-6">
         <!-- Hero Banner -->
         <section class="bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 rounded-3xl p-6 sm:p-10 border-4 border-black shadow-[6px_6px_0px_0px_#000] text-black relative overflow-hidden">
-          <div class="max-w-3xl relative z-10">
-            <span class="bg-yellow-300 text-black text-xs font-black px-3 py-1 rounded-full border-2 border-black inline-block mb-3 uppercase tracking-wider">No Judgment Zone 🤫</span>
-            <h2 class="text-3xl sm:text-5xl font-black font-space leading-tight mb-3">Isi Kepala Lagi Penuh &amp; Overthinking?</h2>
-            <p class="text-slate-900 font-semibold text-base sm:text-lg mb-6">Tumpahin semua di sini. Ngobrol bareng Gemini AI 24/7 atau request sesi curhat 1-on-1 langsung bareng konselor.</p>
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 relative z-10">
+            <div class="max-w-3xl">
+              <span class="bg-yellow-300 text-black text-xs font-black px-3 py-1 rounded-full border-2 border-black inline-block mb-3 uppercase tracking-wider">No Judgment Zone 🤫</span>
+              <h2 class="text-3xl sm:text-5xl font-black font-space leading-tight mb-3">Isi Kepala Lagi Penuh &amp; Overthinking?</h2>
+              <p class="text-slate-900 font-semibold text-base sm:text-lg mb-6">Tumpahin semua di sini. Ngobrol bareng Gemini AI 24/7 atau request sesi curhat 1-on-1 langsung bareng konselor.</p>
 
-            <div class="flex flex-wrap gap-3">
-              <button type="button" @click="activeTab = 'ai-chat'; refreshIcons(); scrollChatToBottom()" class="px-6 py-3 bg-cyan-300 hover:bg-cyan-400 text-black font-extrabold rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] transition-all flex items-center gap-2 nb-icon-badge">
-                <i data-lucide="bot" class="w-5 h-5"></i>
-                Curhat ke Gemini AI
-              </button>
-              <button type="button" @click="activeTab = 'booking'; refreshIcons()" class="px-6 py-3 bg-white hover:bg-slate-100 text-black font-extrabold rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] transition-all flex items-center gap-2 nb-icon-badge">
-                <i data-lucide="calendar-heart" class="w-5 h-5 text-pink-600"></i>
-                Booking Sesi 1-on-1
-              </button>
+              <div class="flex flex-wrap gap-3">
+                <button type="button" @click="activeTab = 'ai-chat'; refreshIcons(); scrollChatToBottom()" class="px-6 py-3 bg-cyan-300 hover:bg-cyan-400 text-black font-extrabold rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] transition-all flex items-center gap-2 nb-icon-badge">
+                  <i data-lucide="bot" class="w-5 h-5"></i>
+                  Curhat ke Gemini AI
+                </button>
+                <button type="button" @click="activeTab = 'booking'; refreshIcons()" class="px-6 py-3 bg-white hover:bg-slate-100 text-black font-extrabold rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] transition-all flex items-center gap-2 nb-icon-badge">
+                  <i data-lucide="calendar-heart" class="w-5 h-5 text-pink-600"></i>
+                  Booking Sesi 1-on-1
+                </button>
+              </div>
+            </div>
+
+            <!-- Sisi Kanan Hero (Desktop) -->
+            <div class="hidden lg:flex flex-col gap-3 w-64 flex-shrink-0">
+              <div class="bg-slate-900 text-white border-2 border-black rounded-2xl p-3.5 shadow-[4px_4px_0px_0px_#000]">
+                <div class="text-[10px] font-black uppercase tracking-wider text-cyan-300">AI Venting 24/7</div>
+                <div class="text-sm font-black font-space mt-0.5">CurhatBuddy Siap Dengerin</div>
+                <p class="text-[11px] text-slate-400 mt-0.5">Cocok buat tumpahin unek-unek dadakan.</p>
+              </div>
+              <div class="bg-yellow-300 text-black border-2 border-black rounded-2xl p-3.5 shadow-[4px_4px_0px_0px_#000]">
+                <div class="text-[10px] font-black uppercase tracking-wider text-slate-900">Ruang Aman</div>
+                <div class="text-sm font-black font-space mt-0.5">Privasi &amp; Sesi Privat</div>
+                <p class="text-[11px] text-slate-800 font-medium mt-0.5">Bisa pakai inisial &amp; atur jadwal 1-on-1.</p>
+              </div>
             </div>
           </div>
         </section>
@@ -177,7 +193,14 @@
               </button>
             </template>
           </div>
-          <span x-show="selectedMood" class="text-xs font-mono text-cyan-300" x-text="`Aktif: ${selectedMood}`"></span>
+          <div class="flex items-center gap-2" x-show="selectedMood">
+            <span class="text-xs font-mono text-cyan-300" x-text="`Aktif: ${selectedMood}`"></span>
+            <button type="button"
+                    @click="selectedMood = ''"
+                    class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 border border-slate-600">
+              Reset
+            </button>
+          </div>
         </div>
 
         <!-- Navigation Tabs -->
