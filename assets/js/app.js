@@ -519,6 +519,7 @@ function appData() {
           b.major,
           b.contact,
           b.targetEmail,
+          b.email,
           b.topic,
           b.meetingLink
         ]
@@ -1170,15 +1171,11 @@ function appData() {
       }
     },
 
-    nextGroundingNote() {
-      this.groundingIndex = (this.groundingIndex + 1) % this.groundingNotes.length;
-    },
-
     getWebhookEndpoint() {
       const cfg =
-        typeof window !== "undefined" && window.CONFIG
+        typeof window !== "undefined" && window.CONFIG && typeof window.CONFIG === "object"
           ? window.CONFIG
-          : typeof CONFIG !== "undefined"
+          : typeof CONFIG !== "undefined" && typeof CONFIG === "object"
             ? CONFIG
             : {};
 
@@ -1203,6 +1200,67 @@ function appData() {
         /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/
       );
       return match ? match[0].trim().toLowerCase() : "";
+    },
+
+    resolveRecipientEmail(item) {
+      const candidates = [
+        item?.targetEmail,
+        item?.email,
+        this.extractEmailFromText(item?.contact),
+        this.studentUser?.email
+      ];
+
+      for (const c of candidates) {
+        const cleaned = String(c || "").trim().toLowerCase();
+        if (this.isValidEmail(cleaned)) {
+          return cleaned;
+        }
+      }
+      return "";
+    },
+
+    async postToWebhook(payload) {
+      const endpoint = this.getWebhookEndpoint();
+      const isPlaceholder =
+        !endpoint ||
+        !/^https?:\/\//i.test(endpoint) ||
+        endpoint.includes("<URL-HTTPS-N8N-KAMU>") ||
+        endpoint.includes("YOUR_N8N_WEBHOOK") ||
+        endpoint === "https://URL-WEBHOOK-N8N-KAMU";
+
+      if (isPlaceholder) {
+        return {
+          ok: false,
+          reason: "URL webhook n8n belum dikonfigurasi."
+        };
+      }
+
+      if (
+        typeof window !== "undefined" &&
+        window.location &&
+        window.location.protocol === "https:" &&
+        /^http:\/\//i.test(endpoint)
+      ) {
+        return {
+          ok: false,
+          reason: "Webhook HTTP diblokir di halaman HTTPS (gunakan URL HTTPS)."
+        };
+      }
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const rawText = await response.text().catch(() => "");
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${rawText.slice(0, 120)}`);
+      }
+
+      return { ok: true, rawText };
     },
 
     async submitBooking() {
@@ -1263,26 +1321,11 @@ function appData() {
       this.isSubmittingBooking = true;
 
       try {
-        const endpoint = this.getWebhookEndpoint();
-
-        if (
-          endpoint &&
-          /^https?:\/\//i.test(endpoint) &&
-          !endpoint.includes("YOUR_N8N_WEBHOOK")
-        ) {
-          const response = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "create_booking",
-              ...newBooking
-            })
-          });
-
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-        }
+        const res = await this.postToWebhook({
+          action: "create_booking",
+          source: "curhatdeck",
+          ...newBooking
+        });
 
         this.bookings.unshift(newBooking);
 
@@ -1298,15 +1341,22 @@ function appData() {
           topic: ""
         };
 
-        this.showToast(
-          `Booking ${bookingId} terkirim! Mode: ${mode}${mode === "Online" ? " (Google Meet)" : ""}.`
-        );
+        if (res.ok) {
+          this.showToast(
+            `Booking ${bookingId} terkirim! Notifikasi email diproses ke Gmail.`
+          );
+        } else {
+          this.showToast(
+            `Booking ${bookingId} tersimpan lokal (${res.reason})`,
+            "error"
+          );
+        }
         this.refreshIcons();
       } catch (err) {
-        console.warn("Booking webhook fallback:", err);
+        console.warn("Booking webhook error:", err);
         this.bookings.unshift(newBooking);
         this.showToast(
-          `Booking ${bookingId} tercatat di sesi lokal (cek koneksi webhook n8n).`,
+          `Booking ${bookingId} tercatat lokal, tapi gagal kirim ke webhook: ${err.message}`,
           "error"
         );
       } finally {
@@ -1352,31 +1402,30 @@ function appData() {
         if (!item.location || item.location === "Ruang Konseling") {
           item.location = "Online (Google Meet)";
         }
-      } else if (item.location === "Online (Google Meet)") {
-        item.location = "Ruang Konseling";
+      } else {
+        item.meetingLink = "";
+        if (item.location === "Online (Google Meet)") {
+          item.location = "Ruang Konseling";
+        }
       }
 
       this.showToast(`Mode sesi ${bookingId} diubah ke ${mode}.`);
       this.refreshIcons();
 
       try {
-        const endpoint = this.getWebhookEndpoint();
-        if (endpoint && /^https?:\/\//i.test(endpoint)) {
-          await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "update_booking_mode",
-              bookingId: item.bookingId || item.id,
-              mode,
-              platform: item.platform,
-              location: item.location,
-              meetingLink: item.meetingLink || "",
-              targetEmail: item.targetEmail || item.email || "",
-              email: item.targetEmail || item.email || ""
-            })
-          });
-        }
+        await this.postToWebhook({
+          action: "update_booking_mode",
+          source: "curhatdeck",
+          bookingId: item.bookingId || item.id,
+          name: item.name,
+          email: this.resolveRecipientEmail(item),
+          targetEmail: this.resolveRecipientEmail(item),
+          mode,
+          platform: item.platform,
+          location: item.location,
+          meetingLink: item.meetingLink || "",
+          status: item.status || "Pending"
+        });
       } catch (_) {}
     },
 
@@ -1385,10 +1434,7 @@ function appData() {
       if (idx === -1) return;
 
       const cleanedLink = String(link || "").trim();
-      if (
-        cleanedLink &&
-        !/^https?:\/\//i.test(cleanedLink)
-      ) {
+      if (cleanedLink && !/^https?:\/\//i.test(cleanedLink)) {
         this.showToast(
           "Link Google Meet harus diawali http:// atau https://",
           "error"
@@ -1401,9 +1447,11 @@ function appData() {
       item.mode = "Online";
       item.platform = "Google Meet";
 
-      const recipientEmail = String(item.targetEmail || item.email || "")
-        .trim()
-        .toLowerCase();
+      const recipientEmail = this.resolveRecipientEmail(item);
+      if (recipientEmail) {
+        item.targetEmail = recipientEmail;
+        item.email = recipientEmail;
+      }
 
       if (notifyStudent && !cleanedLink) {
         this.showToast("Isi link Google Meet terlebih dahulu sebelum mengirim.", "error");
@@ -1412,49 +1460,48 @@ function appData() {
 
       if (notifyStudent && !recipientEmail) {
         this.showToast(
-          "Isi kolom Email Tujuan terlebih dahulu agar link Google Meet bisa dikirim.",
+          "Isi kolom Email Tujuan terlebih dahulu agar link Google Meet bisa dikirim ke Gmail.",
           "error"
         );
         return;
       }
 
-      if (notifyStudent && !this.isValidEmail(recipientEmail)) {
-        this.showToast("Email tujuan tidak valid!", "error");
-        return;
-      }
-
-      this.showToast(
-        notifyStudent
-          ? `Link Google Meet untuk ${bookingId} disimpan & dikirim ke ${recipientEmail}.`
-          : cleanedLink
-            ? `Link Google Meet untuk ${bookingId} disimpan.`
-            : `Link Google Meet untuk ${bookingId} dikosongkan.`
-      );
-      this.refreshIcons();
-
       try {
-        const endpoint = this.getWebhookEndpoint();
-        if (endpoint && /^https?:\/\//i.test(endpoint)) {
-          await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: notifyStudent ? "send_meeting_link" : "update_meeting_link",
-              bookingId: item.bookingId || item.id,
-              name: item.name,
-              contact: item.contact,
-              email: recipientEmail,
-              targetEmail: recipientEmail,
-              faculty: item.faculty || item.major || "",
-              schedule: item.schedule || `${item.date} (${item.time})`,
-              mode: "Online",
-              platform: "Google Meet",
-              meetingLink: cleanedLink,
-              status: item.status || "Pending"
-            })
-          });
+        const res = await this.postToWebhook({
+          action: notifyStudent ? "send_meeting_link" : "update_meeting_link",
+          source: "curhatdeck",
+          bookingId: item.bookingId || item.id,
+          name: item.name,
+          contact: item.contact,
+          email: recipientEmail,
+          targetEmail: recipientEmail,
+          faculty: item.faculty || item.major || "",
+          schedule: item.schedule || `${item.date} (${item.time})`,
+          mode: "Online",
+          platform: "Google Meet",
+          location: item.location || "Online (Google Meet)",
+          meetingLink: cleanedLink,
+          status: item.status || "Pending"
+        });
+
+        if (res.ok) {
+          this.showToast(
+            notifyStudent
+              ? `Link Google Meet ${bookingId} terkirim ke Gmail (${recipientEmail})!`
+              : cleanedLink
+                ? `Link Google Meet untuk ${bookingId} disimpan.`
+                : `Link Google Meet untuk ${bookingId} dikosongkan.`
+          );
+        } else {
+          this.showToast(
+            `Tersimpan lokal, tapi gagal kirim ke Gmail (${res.reason})`,
+            "error"
+          );
         }
-      } catch (_) {}
+        this.refreshIcons();
+      } catch (err) {
+        this.showToast(`Gagal mengirim link ke Gmail: ${err.message}`, "error");
+      }
     },
 
     async updateBookingStatus(bookingId, newStatus) {
@@ -1464,54 +1511,58 @@ function appData() {
       const item = this.bookings[idx];
       item.status = newStatus;
 
-      const recipientEmail = String(item.targetEmail || item.email || "")
-        .trim()
-        .toLowerCase();
+      const recipientEmail = this.resolveRecipientEmail(item);
+      if (recipientEmail) {
+        item.targetEmail = recipientEmail;
+        item.email = recipientEmail;
+      }
 
-      if (newStatus === "Disetujui" && (item.mode || "Offline") === "Online") {
-        if (!item.meetingLink) {
-          this.showToast(
-            `Status ${bookingId} diubah ke Disetujui. Jangan lupa isi link Google Meet untuk mode Online!`,
-            "error"
-          );
-        } else if (!recipientEmail) {
-          this.showToast(
-            `Status ${bookingId} diubah ke Disetujui. Isi Email Tujuan jika ingin mengirim link Meet via email.`,
-            "error"
-          );
-        } else {
-          this.showToast(
-            `Status ${bookingId} diubah ke Disetujui (link Meet siap dikirim ke ${recipientEmail}).`
-          );
-        }
-      } else {
-        this.showToast(`Status booking ${bookingId} diubah menjadi ${newStatus}.`);
+      if (!recipientEmail) {
+        this.showToast(
+          `Status ${bookingId} jadi ${newStatus}, tapi email tujuan kosong sehingga belum bisa dikirim ke Gmail.`,
+          "error"
+        );
+        return;
       }
 
       try {
-        const endpoint = this.getWebhookEndpoint();
-        if (endpoint && /^https?:\/\//i.test(endpoint)) {
-          await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "update_booking_status",
-              bookingId: item.bookingId || item.id,
-              name: item.name,
-              contact: item.contact,
-              email: recipientEmail,
-              targetEmail: recipientEmail,
-              faculty: item.faculty || item.major || "",
-              schedule: item.schedule || `${item.date} (${item.time})`,
-              mode: item.mode || "Offline",
-              platform: (item.mode || "Offline") === "Online" ? "Google Meet" : "",
-              location: item.location || "Ruang Konseling",
-              meetingLink: item.meetingLink || "",
-              status: newStatus
-            })
-          });
+        const res = await this.postToWebhook({
+          action: "update_booking_status",
+          source: "curhatdeck",
+          bookingId: item.bookingId || item.id,
+          name: item.name,
+          contact: item.contact,
+          email: recipientEmail,
+          targetEmail: recipientEmail,
+          faculty: item.faculty || item.major || "",
+          schedule: item.schedule || `${item.date} (${item.time})`,
+          mode: item.mode || "Offline",
+          platform: (item.mode || "Offline") === "Online" ? "Google Meet" : "",
+          location:
+            item.location ||
+            ((item.mode || "Offline") === "Online"
+              ? "Online (Google Meet)"
+              : "Ruang Konseling"),
+          meetingLink: (item.mode || "Offline") === "Online" ? (item.meetingLink || "") : "",
+          status: newStatus
+        });
+
+        if (res.ok) {
+          this.showToast(
+            `Status ${bookingId} diubah ke ${newStatus} & notifikasi terkirim ke ${recipientEmail}!`
+          );
+        } else {
+          this.showToast(
+            `Status ${bookingId} jadi ${newStatus}, tapi gagal kirim ke Gmail (${res.reason})`,
+            "error"
+          );
         }
-      } catch (_) {}
+      } catch (err) {
+        this.showToast(
+          `Status ${bookingId} jadi ${newStatus}, tapi gagal kirim ke webhook: ${err.message}`,
+          "error"
+        );
+      }
     },
 
     async deleteBooking(bookingId) {
@@ -1524,17 +1575,11 @@ function appData() {
       this.refreshIcons();
 
       try {
-        const endpoint = this.getWebhookEndpoint();
-        if (endpoint && /^https?:\/\//i.test(endpoint)) {
-          await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "delete_booking",
-              bookingId: removed.bookingId || removed.id
-            })
-          });
-        }
+        await this.postToWebhook({
+          action: "delete_booking",
+          source: "curhatdeck",
+          bookingId: removed.bookingId || removed.id
+        });
       } catch (_) {}
     },
 
@@ -1543,18 +1588,12 @@ function appData() {
       this.showToast(`Status konselor diperbarui menjadi: ${status}`);
 
       try {
-        const endpoint = this.getWebhookEndpoint();
-        if (endpoint && /^https?:\/\//i.test(endpoint)) {
-          await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "update_counselor_status",
-              status,
-              counselorName: this.counselorUser?.name || ""
-            })
-          });
-        }
+        await this.postToWebhook({
+          action: "update_counselor_status",
+          source: "curhatdeck",
+          status,
+          counselorName: this.counselorUser?.name || ""
+        });
       } catch (_) {}
     }
   };
