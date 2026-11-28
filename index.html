@@ -17,7 +17,7 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- Style Maskot CurhatBuddy & Ikon -->
+  <!-- Style Maskot CurhatBuddy, Ikon & Mode Terang/Gelap -->
   <style>
     @keyframes buddyFloat {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
@@ -51,6 +51,64 @@
     .nb-icon-badge:hover {
       transform: translate(-1px, -1px);
       box-shadow: 4px 4px 0px 0px #000;
+    }
+
+    /* Mode Terang (Neobrutalism Clean Light) */
+    body.theme-light {
+      background-color: #faf5ff !important;
+      color: #0f172a !important;
+    }
+    body.theme-light header,
+    body.theme-light footer {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+    body.theme-light .bg-slate-900 {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+    body.theme-light .bg-slate-800 {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    body.theme-light .bg-slate-950 {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+    }
+    body.theme-light .text-slate-100,
+    body.theme-light .text-slate-200,
+    body.theme-light .text-slate-300,
+    body.theme-light .text-white {
+      color: #0f172a !important;
+    }
+    body.theme-light .text-slate-400 {
+      color: #475569 !important;
+    }
+    body.theme-light .border-slate-800,
+    body.theme-light .border-slate-700,
+    body.theme-light .border-slate-600 {
+      border-color: #cbd5e1 !important;
+    }
+    body.theme-light input,
+    body.theme-light select,
+    body.theme-light textarea {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+    body.theme-light input::placeholder,
+    body.theme-light textarea::placeholder {
+      color: #64748b !important;
+    }
+    body.theme-light .bg-pink-500,
+    body.theme-light .bg-cyan-300,
+    body.theme-light .bg-yellow-300,
+    body.theme-light .bg-lime-300,
+    body.theme-light .bg-lime-400 {
+      color: #000000 !important;
+    }
+    body.theme-light .bg-red-500,
+    body.theme-light .bg-red-600 {
+      color: #ffffff !important;
     }
   </style>
 
@@ -121,6 +179,15 @@
             </template>
           </div>
         </template>
+
+        <!-- Toggle Mode Terang / Gelap -->
+        <button type="button"
+                @click="toggleTheme()"
+                :title="isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'"
+                class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-yellow-300 font-extrabold text-xs sm:text-sm rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] transition-all active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-1.5">
+          <i :data-lucide="isDark ? 'sun' : 'moon'" class="w-4 h-4"></i>
+          <span class="hidden md:inline" x-text="isDark ? 'Terang' : 'Gelap'"></span>
+        </button>
 
         <!-- Role Switcher Button -->
         <button type="button" @click="toggleRoleModal()" class="px-3.5 py-2 bg-yellow-300 hover:bg-yellow-400 text-black font-extrabold text-xs sm:text-sm rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] transition-all active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-2">
