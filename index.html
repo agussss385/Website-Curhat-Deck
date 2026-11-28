@@ -223,7 +223,7 @@
           </div>
         </template>
 
-        <!-- Widget Tanggal, Bulan, Tahun & Jam:Menit:Detik WIB -->
+        <!-- Widget Tanggal, Bulan, Tahun & Jam:Menit:Detik WIB (HANYA DI NAVBAR) -->
         <div class="hidden xl:flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000] text-xs font-mono">
           <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-cyan-300"></i>
           <span class="text-slate-200 font-semibold" x-text="currentDateLabel"></span>
@@ -735,12 +735,15 @@
 
               <p class="text-xs text-slate-200 bg-slate-800 p-3 rounded-xl border border-slate-700" x-text="b.topic"></p>
 
+              <!-- Formulir Input Email & Link Meet (Kondisional Online) -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-400 mb-1">Email Tujuan Link Meet</label>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">Email Tujuan Notifikasi</label>
                   <input type="email" :value="b.targetEmail || b.email || ''" @change="updateBookingTargetEmail(b.bookingId || b.id, $event.target.value)" placeholder="mahasiswa@polimedia.ac.id" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3 py-2 text-xs text-white">
                 </div>
-                <div>
+
+                <!-- Kolom ini HANYA TAMPIL jika mode sesi adalah Online -->
+                <div x-show="b.mode === 'Online'">
                   <label class="block text-[11px] font-bold text-slate-400 mb-1">Link Google Meet (Mode Online)</label>
                   <div class="flex gap-2">
                     <input type="url" :value="b.meetingLink || ''" @change="updateMeetingLink(b.bookingId || b.id, $event.target.value, false)" placeholder="https://meet.google.com/xxx-xxxx-xxx" class="flex-1 bg-slate-800 border-2 border-black rounded-xl px-3 py-2 text-xs text-white">
@@ -919,5 +922,14 @@
       </button>
     </div>
   </div>
+
+  <!-- Footer (Tanggal & Jam Dihapus) -->
+  <footer class="border-t-4 border-black bg-slate-900 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <div>CurhatDeck • Peer-to-Peer &amp; AI Venting Zone</div>
+      <div class="font-mono text-slate-400">Ruang Aman Mahasiswa Polimedia</div>
+    </div>
+  </footer>
+
 </body>
 </html>
