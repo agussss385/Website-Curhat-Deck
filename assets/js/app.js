@@ -1187,15 +1187,14 @@ function appData() {
         this.extractTopicFromBooking(merged) ||
         this.extractTopicFromBooking(booking);
       const isOnline = /^online$/i.test(String(merged.mode || "Offline").trim());
-      const emailMatch = String(merged.contact || "").match(
+      const rawContactOrEmail = String(
+        merged.targetEmail || merged.email || merged.contact || ""
+      ).trim();
+      const emailMatch = rawContactOrEmail.match(
         /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/
       );
       const targetEmail = String(
-        merged.targetEmail ||
-          merged.email ||
-          (emailMatch ? emailMatch[0] : "") ||
-          this.studentUser?.email ||
-          ""
+        (emailMatch ? emailMatch[0] : "") || this.studentUser?.email || ""
       )
         .trim()
         .toLowerCase();
@@ -1312,15 +1311,22 @@ function appData() {
       const randomNum = Math.floor(1000 + Math.random() * 9000);
       const bookingId = `CD-${randomNum}`;
       const schedule = `${date} (${time})`;
+      const emailMatch = contact.match(
+        /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/
+      );
+      const resolvedEmail = String(
+        (emailMatch ? emailMatch[0] : "") || this.studentUser?.email || ""
+      )
+        .trim()
+        .toLowerCase();
 
       const newBooking = {
         id: bookingId,
         bookingId,
         name,
         contact,
-        targetEmail: this.isValidEmail(contact)
-          ? contact.toLowerCase()
-          : String(this.studentUser?.email || "").toLowerCase(),
+        email: resolvedEmail,
+        targetEmail: resolvedEmail,
         faculty: faculty || "-",
         mode,
         platform:
@@ -1395,10 +1401,26 @@ function appData() {
           ""
       ).trim();
 
+      const resolvedTargetEmail = String(
+        overrides.targetEmail ||
+          overrides.email ||
+          booking.targetEmail ||
+          booking.email ||
+          baseBooking.targetEmail ||
+          baseBooking.email ||
+          ""
+      )
+        .trim()
+        .toLowerCase();
+
       const updatedBooking = {
         ...baseBooking,
         ...booking,
         ...overrides,
+        id: targetId || baseBooking.id || `CD-${Date.now()}`,
+        bookingId: targetId || baseBooking.bookingId || `CD-${Date.now()}`,
+        targetEmail: resolvedTargetEmail || baseBooking.targetEmail || "",
+        email: resolvedTargetEmail || baseBooking.email || "",
         topic: preservedTopic,
         note: preservedTopic,
         catatan: preservedTopic,
@@ -1408,6 +1430,8 @@ function appData() {
 
       if (idx >= 0) {
         this.bookings[idx] = updatedBooking;
+      } else if (updatedBooking.bookingId) {
+        this.bookings.unshift(updatedBooking);
       }
       saveBookingsToStorage(this.bookings);
 
@@ -1417,6 +1441,8 @@ function appData() {
         {
           status: "Disetujui",
           meetingLink: link,
+          targetEmail: updatedBooking.targetEmail,
+          email: updatedBooking.email,
           topic: preservedTopic,
           note: preservedTopic,
           catatan: preservedTopic
@@ -1426,7 +1452,7 @@ function appData() {
       try {
         await this.notifyBookingWebhook(payload);
         this.showToast(
-          `Booking #${payload.bookingId} disetujui & notifikasi terkirim.`
+          `Booking #${payload.bookingId} disetujui & notifikasi terkirim ke Gmail.`
         );
       } catch (err) {
         console.warn("Gagal kirim notifikasi persetujuan:", err);
@@ -1453,10 +1479,26 @@ function appData() {
         this.extractTopicFromBooking(baseBooking) ||
         "";
 
+      const resolvedTargetEmail = String(
+        extra.targetEmail ||
+          extra.email ||
+          booking.targetEmail ||
+          booking.email ||
+          baseBooking.targetEmail ||
+          baseBooking.email ||
+          ""
+      )
+        .trim()
+        .toLowerCase();
+
       const updatedBooking = {
         ...baseBooking,
         ...booking,
         ...extra,
+        id: targetId || baseBooking.id || `CD-${Date.now()}`,
+        bookingId: targetId || baseBooking.bookingId || `CD-${Date.now()}`,
+        targetEmail: resolvedTargetEmail || baseBooking.targetEmail || "",
+        email: resolvedTargetEmail || baseBooking.email || "",
         topic: extra.topic !== undefined ? extra.topic : preservedTopic,
         note: extra.note !== undefined ? extra.note : preservedTopic,
         catatan: extra.catatan !== undefined ? extra.catatan : preservedTopic,
@@ -1465,6 +1507,8 @@ function appData() {
 
       if (idx >= 0) {
         this.bookings[idx] = updatedBooking;
+      } else if (updatedBooking.bookingId) {
+        this.bookings.unshift(updatedBooking);
       }
       saveBookingsToStorage(this.bookings);
 
@@ -1473,6 +1517,8 @@ function appData() {
         "status_updated",
         {
           status: nextStatus,
+          targetEmail: updatedBooking.targetEmail,
+          email: updatedBooking.email,
           topic: updatedBooking.topic,
           note: updatedBooking.note,
           catatan: updatedBooking.catatan
@@ -1490,6 +1536,48 @@ function appData() {
           "Status diperbarui, namun email notifikasi gagal terkirim.",
           "error"
         );
+      }
+      this.refreshIcons();
+    },
+
+    deleteBooking(booking) {
+      if (!booking) return;
+
+      const targetId = String(
+        typeof booking === "object"
+          ? booking.bookingId || booking.id || ""
+          : booking
+      ).trim();
+      const targetName =
+        typeof booking === "object" ? String(booking.name || "").trim() : "";
+      const targetSchedule =
+        typeof booking === "object" ? String(booking.schedule || "").trim() : "";
+
+      const beforeCount = Array.isArray(this.bookings)
+        ? this.bookings.length
+        : 0;
+
+      this.bookings = (Array.isArray(this.bookings) ? this.bookings : []).filter(
+        (b) => {
+          const bId = String(b?.bookingId || b?.id || "").trim();
+          if (targetId && bId) {
+            return bId !== targetId;
+          }
+          const sameName =
+            targetName && String(b?.name || "").trim() === targetName;
+          const sameSched =
+            targetSchedule &&
+            String(b?.schedule || "").trim() === targetSchedule;
+          return !(sameName && sameSched);
+        }
+      );
+
+      saveBookingsToStorage(this.bookings);
+
+      if (this.bookings.length < beforeCount) {
+        this.showToast(`Booking ${targetId || targetName} dihapus.`);
+      } else {
+        this.showToast("Data booking tidak ditemukan untuk dihapus.", "error");
       }
       this.refreshIcons();
     },
