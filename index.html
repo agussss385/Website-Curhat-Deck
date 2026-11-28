@@ -1,445 +1,73 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CurhatDeck - Venting Zone Ala Gen-Z</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='56' rx='16' fill='%23ec4899' stroke='%23000000' stroke-width='5'/><circle cx='24' cy='28' r='5' fill='%23fde047' stroke='%23000000' stroke-width='2.5'/><circle cx='40' cy='28' r='5' fill='%23fde047' stroke='%23000000' stroke-width='2.5'/><path d='M22 39C26 45 38 45 42 39' fill='none' stroke='%23000000' stroke-width='4' stroke-linecap='round'/></svg>">
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- Style Maskot CurhatBuddy & Ikon -->
-  <style>
-    @keyframes buddyFloat {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-6px) rotate(1.2deg); }
-    }
-    @keyframes buddyBlink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      96% { transform: scaleY(0.12); }
-    }
-    @keyframes sparklePulse {
-      0%, 100% { opacity: 0.55; transform: scale(0.95); }
-      50% { opacity: 1; transform: scale(1.15); }
-    }
-    .curhat-buddy-float {
-      animation: buddyFloat 3.2s ease-in-out infinite;
-      transform-origin: center;
-    }
-    .curhat-buddy-eye {
-      animation: buddyBlink 4.8s infinite;
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-    .buddy-sparkle {
-      animation: sparklePulse 2.4s ease-in-out infinite;
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-    .nb-icon-badge {
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .nb-icon-badge:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0px 0px #000;
-    }
-  </style>
-
-  <!-- Konfigurasi & Script Aplikasi -->
-  <script src="./assets/js/config.js" onerror="this.remove()"></script>
-  <script src="./assets/js/app.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-</head>
-<body class="bg-violet-950 text-slate-100 min-h-screen flex flex-col font-sans relative selection:bg-pink-500 selection:text-white" x-data="appData()">
-
-  <!-- Toast Notification -->
-  <div x-show="toast.show"
-       x-transition:enter="transition ease-out duration-300 transform"
-       x-transition:enter-start="translate-y-[-20px] opacity-0"
-       x-transition:enter-end="translate-y-0 opacity-100"
-       x-transition:leave="transition ease-in duration-200 transform"
-       x-transition:leave-start="translate-y-0 opacity-100"
-       x-transition:leave-end="translate-y-[-20px] opacity-0"
-       class="fixed top-5 right-5 z-50 px-5 py-3 rounded-xl font-bold border-2 border-black shadow-[4px_4px_0px_0px_#000] flex items-center gap-3 text-sm"
-       :class="toast.type === 'error' ? 'bg-red-400 text-black' : 'bg-lime-400 text-black'"
-       style="display: none;">
-    <i :data-lucide="toast.type === 'error' ? 'alert-triangle' : 'check-circle-2'" class="w-5 h-5"></i>
-    <span x-text="toast.message"></span>
-  </div>
-
-  <!-- Navbar -->
-  <header class="border-b-4 border-black bg-slate-900 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
-      <!-- Logo & Brand Icon CD -->
-      <div class="flex items-center gap-3 cursor-pointer group" @click="activeTab = 'ai-chat'; refreshIcons()">
-        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-400 via-pink-500 to-amber-300 border-2 border-black flex items-center justify-center font-black text-lg text-black shadow-[3px_3px_0px_0px_#000] nb-icon-badge">
-          <span class="font-space tracking-tighter">CD</span>
-          <span class="buddy-sparkle absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-cyan-300 border-2 border-black flex items-center justify-center text-[9px] leading-none">✦</span>
-        </div>
-        <div>
-          <h1 class="font-bold text-lg font-space tracking-tight text-pink-400 group-hover:text-pink-300 transition-colors leading-none flex items-center gap-1">
-            <span>CurhatDeck</span>
-            <i data-lucide="sparkles" class="w-4 h-4 text-yellow-300"></i>
-          </h1>
-          <span class="text-[10px] text-slate-400 font-mono">Peer-to-Peer &amp; AI Venting</span>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Status Counselor Indicator -->
-        <div class="hidden lg:flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-full border-2 border-black text-xs font-bold">
-          <span class="w-2.5 h-2.5 rounded-full" :class="counselorStatus === 'Online' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'"></span>
-          <span>Konselor: <strong class="text-pink-300" x-text="counselorStatus">Online</strong></span>
-        </div>
-
-        <!-- Mahasiswa Login / Register / Profil -->
-        <template x-if="currentRole === 'student'">
-          <div class="flex items-center gap-2">
-            <template x-if="studentUser">
-              <div class="flex items-center gap-2 bg-cyan-300 text-black px-3 py-1.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000] text-xs font-extrabold">
-                <i data-lucide="graduation-cap" class="w-4 h-4"></i>
-                <span class="max-w-[110px] truncate" x-text="studentUser.name"></span>
-                <button type="button" @click="logoutStudent()" title="Keluar akun mahasiswa" class="ml-1 px-1.5 py-0.5 bg-black/10 hover:bg-black/20 rounded text-[11px] font-bold">
-                  Keluar
-                </button>
-              </div>
-            </template>
-            <template x-if="!studentUser">
-              <button type="button" @click="openAuthModal('login')" class="px-3.5 py-2 bg-cyan-300 hover:bg-cyan-400 text-black font-extrabold text-xs sm:text-sm rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] transition-all active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-1.5">
-                <i data-lucide="log-in" class="w-4 h-4"></i>
-                <span>Masuk / Daftar</span>
-              </button>
-            </template>
-          </div>
-        </template>
-
-        <!-- Role Switcher Button -->
-        <button type="button" @click="toggleRoleModal()" class="px-3.5 py-2 bg-yellow-300 hover:bg-yellow-400 text-black font-extrabold text-xs sm:text-sm rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] transition-all active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-2">
-          <i data-lucide="user-check" class="w-4 h-4"></i>
-          <span x-text="currentRole === 'student' ? 'Login Konselor' : 'Mode Mahasiswa'"></span>
-        </button>
-
-        <!-- Emergency SOS Button -->
-        <button type="button" @click="showSosModal = true; refreshIcons()" class="px-3 py-2 bg-red-500 hover:bg-red-600 text-white font-black text-xs sm:text-sm rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] transition-all flex items-center gap-1.5">
-          <i data-lucide="siren" class="w-4 h-4"></i>
-          <span>SOS</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
-
-    <!-- MODE MAHASISWA -->
-    <template x-if="currentRole === 'student'">
-      <div class="space-y-6">
-        <!-- Hero Banner (Tanpa Maskot di Samping) -->
-        <section class="bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 rounded-3xl p-6 sm:p-10 border-4 border-black shadow-[6px_6px_0px_0px_#000] text-black relative overflow-hidden">
-          <div class="max-w-3xl relative z-10">
-            <span class="bg-yellow-300 text-black text-xs font-black px-3 py-1 rounded-full border-2 border-black inline-block mb-3 uppercase tracking-wider">No Judgment Zone 🤫</span>
-            <h2 class="text-3xl sm:text-5xl font-black font-space leading-tight mb-3">Isi Kepala Lagi Penuh &amp; Overthinking?</h2>
-            <p class="text-slate-900 font-semibold text-base sm:text-lg mb-6">Tumpahin semua di sini. Ngobrol bareng Gemini AI 24/7 atau request sesi curhat 1-on-1 langsung bareng konselor.</p>
-
-            <div class="flex flex-wrap gap-3">
-              <button type="button" @click="activeTab = 'ai-chat'; refreshIcons(); scrollChatToBottom()" class="px-6 py-3 bg-cyan-300 hover:bg-cyan-400 text-black font-extrabold rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] transition-all flex items-center gap-2 nb-icon-badge">
-                <i data-lucide="bot" class="w-5 h-5"></i>
-                Curhat ke Gemini AI
-              </button>
-              <button type="button" @click="activeTab = 'booking'; refreshIcons()" class="px-6 py-3 bg-white hover:bg-slate-100 text-black font-extrabold rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] transition-all flex items-center gap-2 nb-icon-badge">
-                <i data-lucide="calendar-heart" class="w-5 h-5 text-pink-600"></i>
-                Booking Sesi 1-on-1
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- Navigation Tabs -->
-        <div class="flex gap-2 border-b-2 border-slate-800 pb-2 overflow-x-auto">
-          <button type="button" @click="activeTab = 'ai-chat'; refreshIcons(); scrollChatToBottom()" :class="activeTab === 'ai-chat' ? 'bg-pink-500 text-black border-black font-black' : 'bg-slate-900 text-slate-400 border-transparent hover:text-white'" class="px-5 py-2.5 rounded-xl border-2 font-bold text-sm transition-all whitespace-nowrap flex items-center gap-2">
-            <i data-lucide="sparkles" class="w-4 h-4" :class="activeTab === 'ai-chat' ? 'text-black' : 'text-yellow-300'"></i> AI Peer Counselor
-          </button>
-          <button type="button" @click="activeTab = 'booking'; refreshIcons()" :class="activeTab === 'booking' ? 'bg-pink-500 text-black border-black font-black' : 'bg-slate-900 text-slate-400 border-transparent hover:text-white'" class="px-5 py-2.5 rounded-xl border-2 font-bold text-sm transition-all whitespace-nowrap flex items-center gap-2">
-            <i data-lucide="heart-handshake" class="w-4 h-4" :class="activeTab === 'booking' ? 'text-black' : 'text-pink-300'"></i> Sesi Privat Konselor
-          </button>
-        </div>
-
-        <!-- TAB 1: Gemini AI Chat + Maskot di Bawah Dekat Chat AI -->
-        <div x-show="activeTab === 'ai-chat'"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 translate-y-1.5"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             class="space-y-4">
-          <div class="relative bg-slate-900 border-4 border-black rounded-3xl shadow-[6px_6px_0px_0px_#000] flex flex-col h-[560px] overflow-hidden">
-            <div class="flex-1 flex flex-col overflow-hidden transition-all" :class="!studentUser ? 'blur-[2px] opacity-40 pointer-events-none select-none' : ''">
-              <div class="bg-slate-800 p-4 border-b-2 border-black flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-xl bg-cyan-400 border-2 border-black flex items-center justify-center text-black font-bold shadow-[2px_2px_0px_0px_#000]">
-                    <i data-lucide="bot" class="w-5 h-5"></i>
-                  </div>
-                  <div>
-                    <h3 class="font-bold text-sm text-cyan-300">CurhatBuddy (Gemini AI)</h3>
-                    <span class="text-[11px] text-slate-400">Siap dengerin 24/7 tanpa nge-judge</span>
-                  </div>
-                </div>
-                <button type="button" :disabled="!studentUser" @click="clearChat()" class="text-xs text-red-400 hover:underline flex items-center gap-1 font-semibold">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Chat
-                </button>
-              </div>
-
-              <!-- Quick Prompts -->
-              <div class="bg-slate-950 px-4 py-2 border-b border-slate-800 flex items-center gap-2 overflow-x-auto text-xs">
-                <span class="text-slate-500 font-bold whitespace-nowrap">Topic Quick-Pick:</span>
-                <button type="button" :disabled="!studentUser" @click="sendQuickPrompt('Kena revisi bertubi-tubi sama deadline proyek/TA di kampus, kepala rasanya mau pecah 😭')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded-full border border-slate-700 whitespace-nowrap">🎬 Revisi &amp; Deadline</button>
-                <button type="button" :disabled="!studentUser" @click="sendQuickPrompt('Lagi kena creative block dan burnout pas ngerjain karya/portofolio')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded-full border border-slate-700 whitespace-nowrap">🎨 Creative Block</button>
-                <button type="button" :disabled="!studentUser" @click="sendQuickPrompt('Pengen cerita tentang anxious sama masa depan, magang/karier, atau ngerasa FOMO')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded-full border border-slate-700 whitespace-nowrap">💼 Magang &amp; Future Anxiety</button>
-              </div>
-
-              <!-- Chat History Window -->
-              <div id="chatWindow" class="flex-1 p-4 overflow-y-auto space-y-4 scroll-smooth">
-                <template x-for="(msg, index) in chatMessages" :key="index">
-                  <div class="flex gap-3" :class="msg.role === 'user' ? 'justify-end' : 'justify-start'">
-                    <div x-show="msg.role === 'model'" class="w-8 h-8 rounded-xl bg-cyan-400 border-2 border-black flex-shrink-0 flex items-center justify-center text-black font-bold shadow-[2px_2px_0px_0px_#000]">
-                      <i data-lucide="bot" class="w-4 h-4"></i>
-                    </div>
-                    <div class="max-w-[80%] rounded-2xl p-4 border-2 border-black text-sm leading-relaxed space-y-2"
-                         :class="msg.role === 'user' ? 'bg-pink-500 text-black font-medium shadow-[3px_3px_0px_0px_#000]' : 'bg-slate-800 text-slate-100 shadow-[3px_3px_0px_0px_#000]'">
-                      <p class="whitespace-pre-line" x-text="msg.text"></p>
-                      <div x-show="msg.role === 'model' && index > 0" class="flex justify-end pt-1 border-t border-slate-700/70">
-                        <button type="button"
-                                @click="copyAiReply(msg.text, index)"
-                                class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-cyan-300 border border-slate-600 inline-flex items-center gap-1 transition-colors">
-                          <i :data-lucide="copiedMessageIndex === index ? 'check' : 'copy'" class="w-3 h-3"></i>
-                          <span x-text="copiedMessageIndex === index ? 'Tersalin' : 'Salin'"></span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </template>
-
-                <!-- Typing Indicator Ekspresif -->
-                <div x-show="isAiThinking" class="flex gap-3 justify-start">
-                  <div class="w-8 h-8 rounded-xl bg-cyan-400 border-2 border-black flex-shrink-0 flex items-center justify-center text-black shadow-[2px_2px_0px_0px_#000]">
-                    <i data-lucide="bot" class="w-4 h-4"></i>
-                  </div>
-                  <div class="bg-slate-800 border-2 border-black rounded-2xl px-4 py-3 text-xs font-mono text-cyan-300 flex items-center gap-2.5 shadow-[3px_3px_0px_0px_#000]">
-                    <span>CurhatBuddy lagi mikir</span>
-                    <span class="flex items-center gap-1">
-                      <span class="w-2 h-2 rounded-full bg-cyan-300 animate-bounce" style="animation-delay: 0ms"></span>
-                      <span class="w-2 h-2 rounded-full bg-pink-400 animate-bounce" style="animation-delay: 150ms"></span>
-                      <span class="w-2 h-2 rounded-full bg-yellow-300 animate-bounce" style="animation-delay: 300ms"></span>
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Chat Input + Tombol Mikrofon -->
-              <form @submit.prevent="if (!studentUser) { openAuthModal('login'); return; } sendChatMessage()" class="p-4 bg-slate-800 border-t-2 border-black flex gap-2">
-                <input type="text" :disabled="!studentUser" x-model="userInput" placeholder="Tumpahin unek-unek kamu di sini..." class="flex-1 bg-slate-900 border-2 border-black rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-pink-400 text-white placeholder-slate-500 disabled:opacity-60">
-
-                <button type="button"
-                        :disabled="!studentUser || isAiThinking"
-                        @click="toggleVoiceInput()"
-                        :title="isListening ? 'Berhenti merekam' : 'Curhat pakai suara'"
-                        :class="isListening ? 'bg-red-500 text-white animate-pulse' : 'bg-cyan-300 hover:bg-cyan-400 text-black'"
-                        class="px-4 py-3 font-black rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] disabled:opacity-50 flex items-center justify-center transition-all">
-                  <i :data-lucide="isListening ? 'mic-off' : 'mic'" class="w-5 h-5"></i>
-                </button>
-
-                <button type="submit" :disabled="!studentUser || isAiThinking || !userInput.trim()" class="px-5 py-3 bg-pink-500 hover:bg-pink-400 text-black font-black rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] disabled:opacity-50 flex items-center justify-center">
-                  <i data-lucide="send" class="w-5 h-5"></i>
-                </button>
-              </form>
-            </div>
-
-            <!-- Overlay Kunci Chat AI Sebelum Login -->
-            <div x-show="!studentUser" class="absolute inset-0 z-10 bg-slate-950/75 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center space-y-4">
-              <span class="px-3 py-1 rounded-full bg-yellow-300 text-black text-xs font-black border-2 border-black shadow-[2px_2px_0px_0px_#000] inline-flex items-center gap-1.5">
-                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                <span>Chat AI Terkunci</span>
-              </span>
-              <h4 class="text-xl sm:text-2xl font-black font-space text-white">Login Dulu Buat Ngobrol Sama CurhatBuddy</h4>
-              <p class="text-xs sm:text-sm text-slate-300 max-w-md">
-                Masuk dengan akun mahasiswa kamu dulu supaya bisa kirim pesan curhat ke AI dan nyimpen sesi obrolanmu.
-              </p>
-              <button type="button" @click="openAuthModal('login')" class="px-6 py-3 bg-cyan-300 hover:bg-cyan-400 text-black font-black rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] transition-all flex items-center gap-2 text-sm">
-                <i data-lucide="log-in" class="w-4 h-4"></i>
-                Masuk / Daftar Sekarang
-              </button>
-            </div>
-          </div>
-
-          <!-- Maskot CurhatBuddy Responsif di Bawah Dekat Chat AI -->
-          <div @mouseenter="isBuddyHovered = true"
-               @mouseleave="isBuddyHovered = false"
-               :class="(isAiThinking || isListening || isBuddyHovered) ? '-translate-y-0.5 border-cyan-300' : 'border-black'"
-               class="bg-slate-900 text-white border-4 rounded-3xl p-4 shadow-[5px_5px_0px_0px_#000] flex flex-col sm:flex-row items-center justify-between gap-4 transition-all duration-200 cursor-pointer">
-            <div class="flex items-center gap-4">
-              <svg viewBox="0 0 200 190"
-                   :class="(isAiThinking || isListening) ? 'scale-105' : ''"
-                   class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 curhat-buddy-float transition-transform duration-200"
-                   fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Maskot CurhatBuddy">
-                <circle cx="100" cy="98" r="68" fill="#7C3AED" fill-opacity="0.22"/>
-                <circle cx="100" cy="98" r="50" fill="#EC4899" fill-opacity="0.12"/>
-                <path class="buddy-sparkle" d="M30 44L33 51L40 54L33 57L30 64L27 57L20 54L27 51L30 44Z" fill="#FDE047"/>
-                <path class="buddy-sparkle" d="M170 38L172 43L177 45L172 47L170 52L168 47L163 45L168 43L170 38Z" fill="#67E8F9"/>
-                <circle cx="172" cy="128" r="4" fill="#F472B6"/>
-                <circle cx="28" cy="122" r="3.5" fill="#A3E635"/>
-
-                <path d="M56 54C42 36 46 18 62 25C71 29 73 42 70 51" fill="#EC4899" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
-                <circle cx="56" cy="28" r="5" fill="#FDE047" stroke="#000000" stroke-width="2.5"/>
-
-                <path d="M144 54C158 36 154 18 138 25C129 29 127 42 130 51" fill="#EC4899" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
-                <circle cx="144" cy="28" r="5" fill="#67E8F9" stroke="#000000" stroke-width="2.5"/>
-
-                <rect x="34" y="76" width="16" height="34" rx="8" :fill="isListening ? '#F87171' : '#22D3EE'" stroke="#000000" stroke-width="3.5"/>
-                <rect x="150" y="76" width="16" height="34" rx="8" :fill="isListening ? '#F87171' : '#22D3EE'" stroke="#000000" stroke-width="3.5"/>
-
-                <rect x="46" y="44" width="108" height="98" rx="44" fill="#1E1B4B" stroke="#000000" stroke-width="4"/>
-                <rect x="53" y="51" width="94" height="84" rx="38" fill="#31106E" stroke="#F472B6" stroke-width="2.5"/>
-
-                <ellipse cx="70" cy="103" rx="10" ry="6" fill="#F472B6" fill-opacity="0.65"/>
-                <ellipse cx="130" cy="103" rx="10" ry="6" fill="#F472B6" fill-opacity="0.65"/>
-
-                <g class="curhat-buddy-eye">
-                  <circle cx="78" cy="86" r="9.5" :fill="isAiThinking ? '#67E8F9' : '#FACC15'" stroke="#000000" stroke-width="2.5"/>
-                  <circle cx="81" cy="83" r="3.5" fill="#FFFFFF"/>
-                  <circle cx="75.5" cy="88.5" r="1.8" fill="#FFFFFF" fill-opacity="0.8"/>
-
-                  <circle cx="122" cy="86" r="9.5" :fill="isAiThinking ? '#67E8F9' : '#FACC15'" stroke="#000000" stroke-width="2.5"/>
-                  <circle cx="125" cy="83" r="3.5" fill="#FFFFFF"/>
-                  <circle cx="119.5" cy="88.5" r="1.8" fill="#FFFFFF" fill-opacity="0.8"/>
-                </g>
-
-                <path x-show="studentUser || isBuddyHovered" d="M81 105C89 119 111 119 119 105" stroke="#FDE047" stroke-width="4.5" stroke-linecap="round"/>
-                <path x-show="!studentUser && !isBuddyHovered" d="M86 108C94 114 106 114 114 108" stroke="#FDE047" stroke-width="4" stroke-linecap="round"/>
-
-                <rect x="76" y="125" width="48" height="13" rx="6.5" fill="#67E8F9" stroke="#000000" stroke-width="2.5"/>
-                <circle cx="92" cy="131.5" r="2.5" fill="#1E1B4B"/>
-                <circle cx="100" cy="131.5" r="2.5" fill="#EC4899"/>
-                <circle cx="108" cy="131.5" r="2.5" fill="#1E1B4B"/>
-              </svg>
-
-              <div class="space-y-1.5 text-center sm:text-left">
-                <div class="flex items-center justify-center sm:justify-start gap-2">
-                  <span :class="isListening ? 'bg-red-500 text-white animate-pulse' : (isAiThinking ? 'bg-cyan-300 text-black animate-bounce' : 'bg-pink-500 text-black')"
-                        class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_0px_#000] transition-colors">
-                    <span x-text="isListening ? 'Mic Aktif' : (isAiThinking ? 'AI Mikir...' : 'AI Buddy • 24/7')"></span>
-                  </span>
-                </div>
-                <p class="text-xs sm:text-sm font-extrabold text-cyan-300 transition-all" x-text="buddyBubbleText"></p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 2: Booking Form -->
-        <div x-show="activeTab === 'booking'"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 translate-y-1.5"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             class="relative bg-slate-900 border-4 border-black rounded-3xl p-6 sm:p-8 shadow-[6px_6px_0px_0px_#000] overflow-hidden">
-          <div class="max-w-xl mx-auto space-y-6 transition-all" :class="!studentUser ? 'blur-[2px] opacity-40 pointer-events-none select-none' : ''">
-            <div>
-              <h3 class="text-2xl font-black font-space text-pink-400">Booking Sesi Curhat 1-on-1</h3>
-              <p class="text-slate-400 text-sm mt-1">Jadwalkan sesi konsultasi langsung dengan konselor. Identitas kamu aman &amp; terjaga privasinya.</p>
-            </div>
-
-            <form @submit.prevent="if (!studentUser) { openAuthModal('login'); return; } submitBooking()" class="space-y-4">
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Nama / Inisial (Anonim Boleh)</label>
-                <input type="text" :disabled="!studentUser" x-model="bookingForm.name" required placeholder="Contoh: Raka / Prodi Multimedia" class="w-full bg-slate-800 border-2 border-black rounded-xl p-3 text-sm focus:border-pink-400 text-white disabled:opacity-60">
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Kontak WhatsApp / Email</label>
-                  <input type="text" :disabled="!studentUser" x-model="bookingForm.contact" required placeholder="0812xxxx atau email@polimedia.ac.id" class="w-full bg-slate-800 border-2 border-black rounded-xl p-3 text-sm focus:border-pink-400 text-white disabled:opacity-60">
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Jurusan / Prodi</label>
-                  <input type="text" :disabled="!studentUser" x-model="bookingForm.faculty" placeholder="Contoh: Teknologi Rekayasa Multimedia" class="w-full bg-slate-800 border-2 border-black rounded-xl p-3 text-sm focus:border-pink-400 text-white disabled:opacity-60">
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Mode Konseling</label>
-                  <select :disabled="!studentUser" x-model="bookingForm.mode" class="w-full bg-slate-800 border-2 border-black rounded-xl p-3 text-sm focus:border-pink-400 text-white disabled:opacity-60">
-                    <option value="Offline">Offline (Tatap Muka)</option>
-                    <option value="Online">Online (Google Meet)</option>
-                  </select>
-                </div>
-
-                <div x-show="bookingForm.mode !== 'Online'">
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Tempat / Ruang Konseling</label>
-                  <input type="text" :disabled="!studentUser" x-model="bookingForm.location" placeholder="Default: Ruang Konseling" class="w-full bg-slate-800 border-2 border-black rounded-xl p-3 text-sm focus:border-pink-400 text-white disabled:opacity-60">
-                </div>
-
-                <div x-show="bookingForm.mode === 'Online'">
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Platform Online</label>
-                  <input type="text" readonly value="Google Meet (Link diberikan konselor)" class="w-full bg-slate-800/70 border-2 border-black rounded-xl p-3 text-sm text-cyan-300 font-semibold">
-                </div>
-              </div>
-
-              <div x-show="bookingForm.mode === 'Online'">
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Catatan Tambahan Online (Opsional)</label>
-                <input type="text" :disabled="!studentUser" x-model="bookingForm.location" placeholder="Contoh: Preferensi malam / catatan singkat untuk konselor" class="w-full bg-slate-800 border-2 border-black rounded-xl p-3 text-sm focus:border-pink-400 text-white disabled:opacity-60">
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Pilih Tanggal</label>
-                  <input type="date" :disabled="!studentUser" x-model="bookingForm.date" required class="w-full bg-slate-800 border-2 border-black rounded-xl p-3 text-sm focus:border-pink-400 text-white disabled:opacity-60">
-                </div>
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Pilih Jam Sesi</label>
-                  <select :disabled="!studentUser" x-model="bookingForm.time" required class="w-full bg-slate-800 border-2 border-black rounded-xl p-3 text-sm focus:border-pink-400 text-white disabled:opacity-60">
-                    <option value="">-- Pilih Jam --</option>
-                    <option value="10:00 WIB">10:00 WIB</option>
-                    <option value="13:00 WIB">13:00 WIB</option>
-                    <option value="16:00 WIB">16:00 WIB</option>
-                    <option value="19:00 WIB">19:00 WIB</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Gambaran Singkat Hal yang Ingin Dicurhatkan</label>
-                <textarea :disabled="!studentUser" x-model="bookingForm.topic" rows="3" required placeholder="Ceritain sedikit yang lagi dirasain (revisi menumpuk, burnout karya, dll)..." class="w-full bg-slate-800 border-2 border-black rounded-xl p-3 text-sm focus:border-pink-400 text-white disabled:opacity-60"></textarea>
-              </div>
-
-              <button type="submit" :disabled="!studentUser || isSubmittingBooking" class="w-full py-3.5 bg-yellow-300 hover:bg-yellow-400 text-black font-black rounded-xl border-2 border-black shadow-[4px_4px_0px_0px_#000] transition-all text-base disabled:opacity-60">
-                <span x-text="isSubmittingBooking ? 'Mengirim Permintaan...' : 'Kirim Permintaan Booking 🚀'"></span>
-              </button>
-            </form>
-          </div>
-
-          <!-- Overlay Kunci Jadwal Booking Sebelum Login -->
-          <div x-show="!studentUser" class="absolute inset-0 z-10 bg-slate-950/75 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center space-y-4">
-            <span class="px-3 py-1 rounded-full bg-pink-500 text-black text-xs font-black border-2 border-black shadow-[2px_2px_0px_0px_#000] inline-flex items-center gap-1.5">
-              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-              <span>Jadwal Booking Terkunci</span>
-            </span>
-            <h4 class="text-xl sm:text-2xl font-black font-space text-white">Login Dulu Buat Mengatur Jadwal Konseling</h4>
-            <p class="text-xs sm:text-sm text-slate-300 max-w-md">
-              Silakan login akun mahasiswa terlebih dahulu agar kamu bisa mengajukan jadwal sesi 1-on-1 bersama konselor.
-            </p>
-            <button type="button" @click="openAuthModal('login')" class="px-6 py-3 bg-yellow-300 hover:bg-yellow-400 text-black font-black rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] transition-all flex items-center gap-2 text-sm">
+class="px-6 py-3 bg-yellow-300 hover:bg-yellow-400 text-black font-black rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] transition-all flex items-center gap-2 text-sm">
               <i data-lucide="log-in" class="w-4 h-4"></i>
               Masuk / Daftar Sekarang
             </button>
           </div>
+        </div>
+
+        <!-- Mood Check Strip -->
+        <div class="bg-slate-900 border-4 border-black rounded-2xl p-4 shadow-[5px_5px_0px_0px_#000] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-black uppercase tracking-wider text-pink-400 mr-1">Vibe / Mood Kamu:</span>
+            <template x-for="m in moodOptions" :key="m.label">
+              <button type="button"
+                      @click="setMood(m)"
+                      :class="selectedMood === m.label ? 'bg-lime-300 text-black font-black -translate-y-0.5' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold'"
+                      class="px-3 py-1.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000] text-xs transition-all flex items-center gap-1.5">
+                <span x-text="m.emoji"></span>
+                <span x-text="m.label"></span>
+              </button>
+            </template>
+          </div>
+          <span x-show="selectedMood" class="text-xs font-mono text-cyan-300" x-text="`Aktif: ${selectedMood}`"></span>
+        </div>
+
+        <!-- Grounding Note di Samping Maskot Bawah -->
+        <div class="bg-slate-900 border-4 border-black rounded-3xl p-4 shadow-[5px_5px_0px_0px_#000] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3 text-center sm:text-left">
+            <div class="w-10 h-10 rounded-xl bg-yellow-300 border-2 border-black flex items-center justify-center text-black flex-shrink-0 shadow-[2px_2px_0px_0px_#000]">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-black uppercase tracking-wider text-yellow-300">Pengingat Santai</span>
+              <p class="text-xs sm:text-sm text-slate-200 font-medium" x-text="groundingNotes[groundingIndex]"></p>
+            </div>
+          </div>
+          <button type="button"
+                  @click="nextGroundingNote(); refreshIcons()"
+                  class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-xs rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000] inline-flex items-center gap-1.5 flex-shrink-0">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Ganti Pesan</span>
+          </button>
+        </div>
+
+        <!-- 2 Kartu Highlight Cepat -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button type="button"
+                  @click="activeTab = 'booking'; refreshIcons()"
+                  class="text-left bg-slate-900 hover:bg-slate-800/90 border-4 border-black rounded-2xl p-4 shadow-[4px_4px_0px_0px_#000] transition-all flex items-center justify-between gap-3 group">
+            <div>
+              <span class="text-[10px] font-black uppercase tracking-wider text-pink-400">Butuh Obrolan Mendalam?</span>
+              <div class="text-sm font-black font-space text-white group-hover:text-pink-300 mt-0.5">Jadwalkan Sesi 1-on-1 Konselor</div>
+              <p class="text-xs text-slate-400 mt-0.5">Pilih jadwal offline atau online via Google Meet.</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-pink-500 border-2 border-black flex items-center justify-center text-black flex-shrink-0 shadow-[2px_2px_0px_0px_#000]">
+              <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+            </div>
+          </button>
+
+          <button type="button"
+                  @click="showSosModal = true; refreshIcons()"
+                  class="text-left bg-slate-900 hover:bg-slate-800/90 border-4 border-black rounded-2xl p-4 shadow-[4px_4px_0px_0px_#000] transition-all flex items-center justify-between gap-3 group">
+            <div>
+              <span class="text-[10px] font-black uppercase tracking-wider text-amber-300">Kondisi Terasa Berat Sekali?</span>
+              <div class="text-sm font-black font-space text-white group-hover:text-amber-200 mt-0.5">Akses Bantuan Darurat / SOS</div>
+              <p class="text-xs text-slate-400 mt-0.5">Informasi kontak bantuan cepat kapan saja dibutuhkan.</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-red-500 border-2 border-black flex items-center justify-center text-white flex-shrink-0 shadow-[2px_2px_0px_0px_#000]">
+              <i data-lucide="siren" class="w-5 h-5"></i>
+            </div>
+          </button>
         </div>
       </div>
     </template>
@@ -663,7 +291,6 @@
         </button>
       </div>
 
-      <!-- Switch Tab Masuk / Daftar Mahasiswa -->
       <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-2xl border-2 border-black">
         <button type="button"
                 @click="authModal.mode = 'login'; refreshIcons()"
@@ -679,7 +306,6 @@
         </button>
       </div>
 
-      <!-- Form Masuk Mahasiswa -->
       <form x-show="authModal.mode === 'login'" @submit.prevent="loginStudent()" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Nama / Panggilan</label>
@@ -694,7 +320,6 @@
         </button>
       </form>
 
-      <!-- Form Daftar Mahasiswa -->
       <form x-show="authModal.mode === 'register'" @submit.prevent="registerStudent()" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Nama Lengkap / Panggilan</label>
@@ -734,7 +359,6 @@
         </button>
       </div>
 
-      <!-- Switch Tab Masuk / Daftar Konselor -->
       <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-2xl border-2 border-black">
         <button type="button"
                 @click="counselorAuthModal.mode = 'login'; refreshIcons()"
@@ -750,7 +374,6 @@
         </button>
       </div>
 
-      <!-- Form Masuk Konselor -->
       <form x-show="counselorAuthModal.mode === 'login'" @submit.prevent="loginCounselor()" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Email atau Nama Konselor</label>
@@ -765,7 +388,6 @@
         </button>
       </form>
 
-      <!-- Form Daftar Konselor -->
       <form x-show="counselorAuthModal.mode === 'register'" @submit.prevent="registerCounselor()" class="space-y-3">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Nama Lengkap Konselor</label>
