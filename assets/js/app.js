@@ -1120,6 +1120,15 @@ function appData() {
       }
     },
 
+    setMood(m) {
+      if (!m) return;
+      this.selectedMood = m.label || "";
+      if (m.prompt && this.studentUser) {
+        this.userInput = m.prompt;
+      }
+      this.refreshIcons();
+    },
+
     copyMessageText(text, index = null) {
       const content = String(text || "").trim();
       if (!content || !navigator.clipboard) return;
@@ -1135,6 +1144,10 @@ function appData() {
           }, 1800);
         })
         .catch(() => {});
+    },
+
+    copyAiReply(text, index = null) {
+      this.copyMessageText(text, index);
     },
 
     extractTopicFromBooking(item = {}) {
