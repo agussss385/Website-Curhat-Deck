@@ -187,8 +187,10 @@ async function fetchGeminiResponse(chatMessages = []) {
     !rawEndpoint ||
     !/^https?:\/\//i.test(rawEndpoint) ||
     rawEndpoint.includes("<URL-HTTPS-N8N-KAMU>") ||
+    rawEndpoint.includes("<URL-HTTP-N8N-KAMU>") ||
     rawEndpoint.includes("YOUR_N8N_WEBHOOK") ||
-    rawEndpoint === "https://URL-WEBHOOK-N8N-KAMU";
+    rawEndpoint === "https://URL-WEBHOOK-N8N-KAMU" ||
+    rawEndpoint === "http://URL-WEBHOOK-N8N-KAMU";
 
   const defaultPolimediaSystemInstruction = `Kamu adalah CurhatBuddy di platform CurhatDeck, teman ngobrol santai untuk mahasiswa Polimedia (Politeknik Negeri Media Kreatif).
 
@@ -1225,25 +1227,15 @@ function appData() {
         !endpoint ||
         !/^https?:\/\//i.test(endpoint) ||
         endpoint.includes("<URL-HTTPS-N8N-KAMU>") ||
+        endpoint.includes("<URL-HTTP-N8N-KAMU>") ||
         endpoint.includes("YOUR_N8N_WEBHOOK") ||
-        endpoint === "https://URL-WEBHOOK-N8N-KAMU";
+        endpoint === "https://URL-WEBHOOK-N8N-KAMU" ||
+        endpoint === "http://URL-WEBHOOK-N8N-KAMU";
 
       if (isPlaceholder) {
         return {
           ok: false,
           reason: "URL webhook n8n belum dikonfigurasi."
-        };
-      }
-
-      if (
-        typeof window !== "undefined" &&
-        window.location &&
-        window.location.protocol === "https:" &&
-        /^http:\/\//i.test(endpoint)
-      ) {
-        return {
-          ok: false,
-          reason: "Webhook HTTP diblokir di halaman HTTPS (gunakan URL HTTPS)."
         };
       }
 
