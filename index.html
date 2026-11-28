@@ -223,7 +223,7 @@
           </div>
         </template>
 
-        <!-- Widget Tanggal, Bulan, Tahun & Jam:Menit:Detik WIB -->
+        <!-- Widget Tanggal, Bulan, Tahun & Jam:Menit:Detik WIB (HANYA DI NAVBAR) -->
         <div class="hidden xl:flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000] text-xs font-mono">
           <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-cyan-300"></i>
           <span class="text-slate-200 font-semibold" x-text="currentDateLabel"></span>
@@ -514,100 +514,135 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button type="button"
                     @click="activeTab = 'booking'; refreshIcons()"
-                    class="text-left bg-slate-900 hover:bg-slate-800/90 border-4 border-black rounded-2xl p-4 shadow-[4px_4px_0px_0px_#000] transition-all flex items-center gap-3.5 nb-icon-badge">
-              <div class="w-11 h-11 rounded-2xl bg-pink-400 border-2 border-black flex items-center justify-center text-black flex-shrink-0 shadow-[2px_2px_0px_0px_#000]">
-                <i data-lucide="calendar-heart" class="w-5 h-5"></i>
-              </div>
+                    class="text-left bg-slate-900 hover:bg-slate-800 border-4 border-black rounded-2xl p-4 shadow-[4px_4px_0px_0px_#000] transition-all flex items-center justify-between gap-3 group">
               <div>
-                <div class="text-xs font-black uppercase tracking-wider text-pink-400">Sesi 1-on-1</div>
-                <div class="text-sm font-black font-space text-white">Jadwal Konseling Privat</div>
-                <p class="text-xs text-slate-400">Atur sesi online atau tatap muka bareng konselor.</p>
+                <div class="text-[11px] font-black uppercase tracking-wider text-pink-400">Butuh Temen Ngobrol Manusia?</div>
+                <div class="text-sm font-black font-space text-white mt-0.5">Booking Sesi Privat Konselor</div>
+                <p class="text-xs text-slate-400 mt-0.5">Atur jadwal Online (Google Meet) atau Offline.</p>
               </div>
+              <i data-lucide="arrow-right-circle" class="w-6 h-6 text-pink-400 group-hover:translate-x-1 transition-transform flex-shrink-0"></i>
             </button>
 
             <button type="button"
                     @click="showSosModal = true; refreshIcons()"
-                    class="text-left bg-slate-900 hover:bg-slate-800/90 border-4 border-black rounded-2xl p-4 shadow-[4px_4px_0px_0px_#000] transition-all flex items-center gap-3.5 nb-icon-badge">
-              <div class="w-11 h-11 rounded-2xl bg-red-500 border-2 border-black flex items-center justify-center text-white flex-shrink-0 shadow-[2px_2px_0px_0px_#000]">
-                <i data-lucide="siren" class="w-5 h-5"></i>
-              </div>
+                    class="text-left bg-red-500/15 hover:bg-red-500/25 border-4 border-black rounded-2xl p-4 shadow-[4px_4px_0px_0px_#000] transition-all flex items-center justify-between gap-3 group">
               <div>
-                <div class="text-xs font-black uppercase tracking-wider text-red-400">Bantuan Cepat</div>
-                <div class="text-sm font-black font-space text-white">Kontak Darurat &amp; Krisis</div>
-                <p class="text-xs text-slate-400">Akses cepat layanan darurat saat butuh bantuan segera.</p>
+                <div class="text-[11px] font-black uppercase tracking-wider text-red-400">Kondisi Darurat / Butuh Bantuan Cepat</div>
+                <div class="text-sm font-black font-space text-white mt-0.5">Akses Kontak SOS &amp; Layanan Krisis</div>
+                <p class="text-xs text-slate-300 mt-0.5">Bantuan cepat kalau lagi di titik yang berat banget.</p>
               </div>
+              <i data-lucide="siren" class="w-6 h-6 text-red-400 group-hover:scale-110 transition-transform flex-shrink-0"></i>
             </button>
           </div>
         </div>
 
         <!-- TAB 2: Booking Sesi 1-on-1 -->
         <div x-show="activeTab === 'booking'"
-             x-cloak
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 translate-y-1.5"
              x-transition:enter-end="opacity-100 translate-y-0"
              class="space-y-6">
-          <div class="bg-slate-900 border-4 border-black rounded-3xl p-6 shadow-[6px_6px_0px_0px_#000] relative overflow-hidden">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
-              <div>
-                <h3 class="text-2xl font-black font-space text-pink-400">Booking Sesi Konseling 1-on-1</h3>
-                <p class="text-xs sm:text-sm text-slate-400">Isi detail sesi dan topik/catatan yang ingin dibahas.</p>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Form Booking -->
+            <div class="lg:col-span-7 bg-slate-900 border-4 border-black rounded-3xl p-6 shadow-[6px_6px_0px_0px_#000]">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-xl font-black font-space text-pink-400">Request Sesi Privat Konselor</h3>
+                  <p class="text-xs text-slate-400">Pilih sesi Offline di kampus atau Online via Google Meet.</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-cyan-300 text-black text-[11px] font-black border-2 border-black">1-on-1</span>
               </div>
-              <span class="px-3 py-1 rounded-full bg-cyan-300 text-black text-xs font-black border-2 border-black self-start">Notifikasi Email Otomatis</span>
+
+              <form @submit.prevent="submitBooking()" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Nama / Inisial *</label>
+                    <input type="text" x-model="bookingForm.name" placeholder="Contoh: Raka / Inisial A.R" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Kontak (Email / WA) *</label>
+                    <input type="text" x-model="bookingForm.contact" placeholder="nama@polimedia.ac.id / 08xxx" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Jurusan / Prodi</label>
+                    <input type="text" x-model="bookingForm.faculty" placeholder="Contoh: Teknologi Rekayasa Multimedia" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Mode Sesi</label>
+                    <select x-model="bookingForm.mode" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-pink-400">
+                      <option value="Offline">Offline (Tatap Muka)</option>
+                      <option value="Online">Online (Google Meet)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5" x-text="bookingForm.mode === 'Online' ? 'Catatan Platform / Preferensi Online' : 'Preferensi Lokasi / Ruangan'"></label>
+                  <input type="text" x-model="bookingForm.location" :placeholder="bookingForm.mode === 'Online' ? 'Google Meet (link dikirim saat disetujui)' : 'Ruang Konseling / Area Kampus'" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Tanggal *</label>
+                    <input type="date" x-model="bookingForm.date" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Jam *</label>
+                    <input type="time" x-model="bookingForm.time" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Topik yang Ingin Dibahas *</label>
+                  <textarea rows="3" x-model="bookingForm.topic" placeholder="Ceritain singkat hal apa yang lagi bikin kamu kepikiran..." class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400"></textarea>
+                </div>
+
+                <button type="submit" :disabled="isSubmittingBooking" class="w-full py-3 bg-pink-500 hover:bg-pink-400 text-black font-black rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] transition-all disabled:opacity-60 flex items-center justify-center gap-2">
+                  <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+                  <span x-text="isSubmittingBooking ? 'Mengirim Jadwal...' : 'Kirim Permintaan Sesi'"></span>
+                </button>
+              </form>
             </div>
 
-            <form @submit.prevent="submitBooking()" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Nama / Panggilan</label>
-                <input type="text" x-model="bookingForm.name" placeholder="Contoh: Agus / Inisial" class="w-full bg-slate-800 border-2 border-black rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
+            <!-- Daftar Booking Mahasiswa -->
+            <div class="lg:col-span-5 bg-slate-900 border-4 border-black rounded-3xl p-6 shadow-[6px_6px_0px_0px_#000] space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black font-space text-cyan-300">Jadwal Booking Kamu</h3>
+                <span class="text-xs font-mono bg-slate-800 px-2.5 py-1 rounded-full border border-slate-700" x-text="`${bookings.length} sesi`"></span>
               </div>
 
-              <div>
-                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Email / Kontak Notifikasi</label>
-                <input type="text" x-model="bookingForm.contact" placeholder="nama@email.com" class="w-full bg-slate-800 border-2 border-black rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
-              </div>
-
-              <div>
-                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Jurusan / Prodi</label>
-                <input type="text" x-model="bookingForm.faculty" placeholder="Contoh: Multimedia / Desain" class="w-full bg-slate-800 border-2 border-black rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
-              </div>
-
-              <div>
-                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Mode Sesi</label>
-                <select x-model="bookingForm.mode" class="w-full bg-slate-800 border-2 border-black rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
-                  <option value="Offline">Offline (Tatap Muka)</option>
-                  <option value="Online">Online (Google Meet)</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Lokasi / Platform</label>
-                <input type="text" x-model="bookingForm.location" :placeholder="bookingForm.mode === 'Online' ? 'Google Meet' : 'Ruang Konseling / Kampus'" class="w-full bg-slate-800 border-2 border-black rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
-              </div>
-
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Tanggal</label>
-                  <input type="date" x-model="bookingForm.date" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
+              <template x-if="bookings.length === 0">
+                <div class="bg-slate-800/70 border-2 border-dashed border-slate-700 rounded-2xl p-6 text-center space-y-2">
+                  <p class="text-sm font-bold text-slate-300">Belum ada jadwal booking sesi.</p>
+                  <p class="text-xs text-slate-400">Isi form di samping kalau kamu pengen ngobrol privat bareng konselor.</p>
                 </div>
-                <div>
-                  <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Jam</label>
-                  <input type="time" x-model="bookingForm.time" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
-                </div>
-              </div>
+              </template>
 
-              <div class="md:col-span-2">
-                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Topik / Catatan</label>
-                <textarea rows="3" x-model="bookingForm.topic" placeholder="Tuliskan topik atau catatan yang ingin kamu bahas..." class="w-full bg-slate-800 border-2 border-black rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400"></textarea>
+              <div class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+                <template x-for="b in bookings" :key="b.bookingId || b.id">
+                  <div class="bg-slate-800 border-2 border-black rounded-2xl p-4 shadow-[3px_3px_0px_0px_#000] space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs font-black text-yellow-300" x-text="b.bookingId || b.id"></span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black border border-black"
+                            :class="(b.status || 'Pending') === 'Disetujui' ? 'bg-emerald-300 text-black' : ((b.status || 'Pending') === 'Selesai' ? 'bg-cyan-300 text-black' : 'bg-amber-300 text-black')"
+                            x-text="b.status || 'Pending'"></span>
+                    </div>
+                    <div class="text-sm font-extrabold text-white" x-text="`${b.name} • ${b.mode || 'Offline'}`"></div>
+                    <div class="text-xs text-slate-300 font-mono" x-text="`Jadwal: ${b.schedule || (b.date + ' ' + b.time)}`"></div>
+                    <p class="text-xs text-slate-300 bg-slate-900/80 p-2.5 rounded-xl border border-slate-700" x-text="b.topic"></p>
+                    <template x-if="b.meetingLink">
+                      <div class="flex items-center justify-between gap-2 bg-cyan-950/70 border border-cyan-500/40 rounded-xl px-3 py-2 text-xs">
+                        <a :href="b.meetingLink" target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline truncate font-semibold" x-text="b.meetingLink"></a>
+                        <button type="button" @click="copyMeetingLink(b.meetingLink, b.bookingId || b.id)" class="px-2 py-1 rounded bg-cyan-300 text-black font-black text-[11px] flex-shrink-0">Salin</button>
+                      </div>
+                    </template>
+                  </div>
+                </template>
               </div>
-
-              <div class="md:col-span-2 flex justify-end">
-                <button type="submit" :disabled="isSubmittingBooking" class="px-6 py-3 bg-pink-500 hover:bg-pink-400 text-black font-black rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] transition-all flex items-center gap-2 disabled:opacity-50">
-                  <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-                  <span x-text="isSubmittingBooking ? 'Mengirim...' : 'Ajukan Booking'"></span>
-                </button>
-              </div>
-            </form>
+            </div>
           </div>
         </div>
       </div>
@@ -616,135 +651,116 @@
     <!-- MODE KONSELOR -->
     <template x-if="currentRole === 'counselor'">
       <div class="space-y-6">
-        <div class="bg-slate-900 border-4 border-black rounded-3xl p-6 shadow-[6px_6px_0px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="bg-slate-900 border-4 border-black rounded-3xl p-6 shadow-[6px_6px_0px_0px_#000] flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <span class="px-3 py-1 rounded-full bg-yellow-300 text-black text-xs font-black border-2 border-black inline-block mb-2">Dashboard Konselor</span>
-            <h2 class="text-2xl sm:text-3xl font-black font-space text-pink-400">Manajemen Jadwal Booking Mahasiswa</h2>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">Setujui jadwal untuk mengirim notifikasi email ke Gmail mahasiswa atau hapus data booking.</p>
+            <h2 class="text-2xl sm:text-3xl font-black font-space text-pink-400" x-text="counselorUser ? `Halo, ${counselorUser.name}` : 'Dashboard Konselor'"></h2>
+            <p class="text-xs sm:text-sm text-slate-400" x-text="counselorUser?.specialty || 'Kelola antrean sesi privat, status ketersediaan, dan link Google Meet.'"></p>
           </div>
-          <div class="flex items-center gap-2">
-            <select x-model="counselorStatus" class="bg-slate-800 border-2 border-black rounded-xl px-3 py-2 text-xs font-extrabold text-emerald-300">
-              <option value="Online">Status: Online</option>
-              <option value="Sibuk">Status: Sibuk</option>
-            </select>
-            <button type="button" @click="logoutCounselor()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold rounded-xl border-2 border-black">
+
+          <div class="flex flex-wrap items-center gap-2">
+            <template x-for="st in ['Online', 'Sibuk', 'Offline']" :key="st">
+              <button type="button"
+                      @click="setCounselorStatus(st)"
+                      :class="counselorStatus === st ? 'bg-emerald-300 text-black font-black' : 'bg-slate-800 text-slate-300 font-bold'"
+                      class="px-3.5 py-2 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000] text-xs transition-all"
+                      x-text="st"></button>
+            </template>
+            <button type="button" @click="logoutCounselor()" class="px-3.5 py-2 bg-red-500 hover:bg-red-600 text-white font-black rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000] text-xs">
               Keluar Konselor
             </button>
           </div>
         </div>
 
-        <!-- Ringkasan Statistik -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Ringkasan Statistik Booking -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div class="bg-slate-900 border-4 border-black rounded-2xl p-4 shadow-[4px_4px_0px_0px_#000]">
-            <div class="text-xs font-extrabold text-slate-400">Total Sesi</div>
-            <div class="text-2xl font-black font-space text-white mt-1" x-text="bookingStats.total">0</div>
+            <div class="text-xs text-slate-400 font-bold">Total Sesi</div>
+            <div class="text-2xl font-black font-space text-white mt-1" x-text="bookingStats.total"></div>
           </div>
           <div class="bg-slate-900 border-4 border-black rounded-2xl p-4 shadow-[4px_4px_0px_0px_#000]">
-            <div class="text-xs font-extrabold text-yellow-300">Pending</div>
-            <div class="text-2xl font-black font-space text-yellow-300 mt-1" x-text="bookingStats.pending">0</div>
+            <div class="text-xs text-amber-300 font-bold">Pending</div>
+            <div class="text-2xl font-black font-space text-amber-300 mt-1" x-text="bookingStats.pending"></div>
           </div>
           <div class="bg-slate-900 border-4 border-black rounded-2xl p-4 shadow-[4px_4px_0px_0px_#000]">
-            <div class="text-xs font-extrabold text-emerald-400">Disetujui</div>
-            <div class="text-2xl font-black font-space text-emerald-400 mt-1" x-text="bookingStats.approved">0</div>
+            <div class="text-xs text-emerald-300 font-bold">Disetujui</div>
+            <div class="text-2xl font-black font-space text-emerald-300 mt-1" x-text="bookingStats.approved"></div>
           </div>
           <div class="bg-slate-900 border-4 border-black rounded-2xl p-4 shadow-[4px_4px_0px_0px_#000]">
-            <div class="text-xs font-extrabold text-cyan-300">Selesai</div>
-            <div class="text-2xl font-black font-space text-cyan-300 mt-1" x-text="bookingStats.done">0</div>
+            <div class="text-xs text-cyan-300 font-bold">Selesai</div>
+            <div class="text-2xl font-black font-space text-cyan-300 mt-1" x-text="bookingStats.done"></div>
           </div>
         </div>
 
-        <!-- Filter & Pencarian -->
-        <div class="bg-slate-900 border-4 border-black rounded-2xl p-4 shadow-[4px_4px_0px_0px_#000] flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-2">
-            <template x-for="st in ['Semua', 'Pending', 'Disetujui', 'Selesai']" :key="st">
+        <!-- Filter & Pencarian Antrean -->
+        <div class="bg-slate-900 border-4 border-black rounded-2xl p-4 shadow-[4px_4px_0px_0px_#000] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <template x-for="f in ['Semua', 'Pending', 'Disetujui', 'Selesai']" :key="f">
               <button type="button"
-                      @click="bookingFilterStatus = st"
-                      :class="bookingFilterStatus === st ? 'bg-pink-500 text-black font-black' : 'bg-slate-800 text-slate-300 font-bold hover:bg-slate-700'"
-                      class="px-3.5 py-1.5 rounded-xl border-2 border-black text-xs transition-all"
-                      x-text="st"></button>
+                      @click="bookingFilterStatus = f"
+                      :class="bookingFilterStatus === f ? 'bg-pink-500 text-black font-black' : 'bg-slate-800 text-slate-300 font-bold'"
+                      class="px-3 py-1.5 rounded-xl border-2 border-black text-xs"
+                      x-text="f"></button>
             </template>
           </div>
-          <input type="text"
-                 x-model="bookingSearch"
-                 placeholder="Cari ID, nama, topik..."
-                 class="w-full md:w-64 bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-pink-400">
+          <input type="text" x-model="bookingSearch" placeholder="Cari ID, nama, topik..." class="bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2 text-xs text-white w-full sm:w-64 focus:outline-none focus:border-cyan-300">
         </div>
 
-        <!-- Daftar Booking -->
+        <!-- Daftar Antrean Booking -->
         <div class="space-y-4">
           <template x-if="filteredBookings.length === 0">
-            <div class="bg-slate-900 border-4 border-black rounded-3xl p-8 text-center text-slate-400 text-sm font-semibold">
-              Belum ada data booking yang sesuai filter.
+            <div class="bg-slate-900 border-4 border-black rounded-3xl p-8 text-center text-sm text-slate-400">
+              Belum ada jadwal booking yang cocok dengan filter saat ini.
             </div>
           </template>
 
           <template x-for="b in filteredBookings" :key="b.bookingId || b.id">
             <div class="bg-slate-900 border-4 border-black rounded-3xl p-5 shadow-[5px_5px_0px_0px_#000] space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 flex-wrap">
-                  <button type="button"
-                          @click="copyBookingCode(b)"
-                          class="px-3 py-1 rounded-xl bg-yellow-300 text-black font-mono font-black text-xs border-2 border-black"
-                          x-text="b.bookingId || b.id"></button>
-                  <span class="font-black text-base text-white" x-text="b.name"></span>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-black bg-yellow-300 text-black px-2.5 py-1 rounded-lg border border-black" x-text="b.bookingId || b.id"></span>
+                  <span class="text-base font-black text-white" x-text="b.name"></span>
                   <span class="text-xs text-slate-400" x-text="b.faculty ? `(${b.faculty})` : ''"></span>
                 </div>
                 <span class="px-3 py-1 rounded-full text-xs font-black border-2 border-black"
-                      :class="(b.status || 'Pending') === 'Disetujui' ? 'bg-emerald-400 text-black' : ((b.status || 'Pending') === 'Selesai' ? 'bg-cyan-300 text-black' : 'bg-yellow-300 text-black')"
+                      :class="(b.status || 'Pending') === 'Disetujui' ? 'bg-emerald-300 text-black' : ((b.status || 'Pending') === 'Selesai' ? 'bg-cyan-300 text-black' : 'bg-amber-300 text-black')"
                       x-text="b.status || 'Pending'"></span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-300">
-                <div><strong>Kontak:</strong> <span x-text="b.contact || '-'"></span></div>
-                <div><strong>Jadwal:</strong> <span x-text="b.schedule || '-'"></span></div>
-                <div><strong>Mode:</strong> <span x-text="`${b.mode || 'Offline'} • ${b.location || 'Ruang Konseling'}`"></span></div>
+                <div><strong>Kontak:</strong> <span x-text="b.contact"></span></div>
+                <div><strong>Jadwal:</strong> <span x-text="b.schedule || `${b.date} (${b.time})`"></span></div>
+                <div><strong>Mode:</strong> <span x-text="b.mode || 'Offline'"></span> • <span x-text="b.location || '-'"></span></div>
               </div>
 
-              <div class="bg-slate-800 border-2 border-black rounded-2xl p-3 text-sm text-slate-100">
-                <span class="text-[11px] font-black uppercase tracking-wider text-pink-400 block mb-1">Topik / Catatan</span>
-                <p class="whitespace-pre-line" x-text="b.topic || b.note || b.catatan || '-'"></p>
-              </div>
+              <p class="text-xs text-slate-200 bg-slate-800 p-3 rounded-xl border border-slate-700" x-text="b.topic"></p>
 
-              <div x-show="(b.mode || 'Offline') === 'Online'" class="space-y-1">
-                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">Link Google Meet</label>
-                <input type="text"
-                       x-model="b.meetingLink"
-                       placeholder="https://meet.google.com/..."
-                       class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-300">
-              </div>
-
-              <div class="space-y-1">
-                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Email Tujuan Notifikasi</label>
-                <input type="email"
-                       x-model="b.targetEmail"
-                       placeholder="email@gmail.com"
-                       class="w-full sm:w-80 bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-pink-400">
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-                <div class="flex flex-wrap items-center gap-2">
-                  <button type="button"
-                          @click="approveBooking(b, b.meetingLink, { targetEmail: b.targetEmail, email: b.targetEmail })"
-                          class="px-4 py-2 bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-                    Setujui
-                  </button>
-                  <button type="button"
-                          @click="updateBookingStatus(b, 'Selesai', { targetEmail: b.targetEmail, email: b.targetEmail })"
-                          class="px-4 py-2 bg-cyan-300 hover:bg-cyan-200 text-black font-black text-xs rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-                    Tandai Selesai
-                  </button>
-                  <button type="button"
-                          @click="updateBookingStatus(b, 'Pending', { targetEmail: b.targetEmail, email: b.targetEmail })"
-                          class="px-4 py-2 bg-yellow-300 hover:bg-yellow-200 text-black font-black text-xs rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-                    Pending
-                  </button>
+              <!-- Formulir Input Email & Link Meet (Kondisional Online) -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">Email Tujuan Notifikasi</label>
+                  <input type="email" :value="b.targetEmail || b.email || ''" @change="updateBookingTargetEmail(b.bookingId || b.id, $event.target.value)" placeholder="mahasiswa@polimedia.ac.id" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3 py-2 text-xs text-white">
                 </div>
 
-                <button type="button"
-                        @click="deleteBooking(b)"
-                        class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-black text-xs rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-                  Hapus
-                </button>
+                <!-- Kolom ini HANYA TAMPIL jika mode sesi adalah Online -->
+                <div x-show="b.mode === 'Online'">
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">Link Google Meet (Mode Online)</label>
+                  <div class="flex gap-2">
+                    <input type="url" :value="b.meetingLink || ''" @change="updateMeetingLink(b.bookingId || b.id, $event.target.value, false)" placeholder="https://meet.google.com/xxx-xxxx-xxx" class="flex-1 bg-slate-800 border-2 border-black rounded-xl px-3 py-2 text-xs text-white">
+                    <button type="button" @click="updateMeetingLink(b.bookingId || b.id, b.meetingLink, true)" class="px-3 py-2 bg-cyan-300 hover:bg-cyan-400 text-black font-black rounded-xl border-2 border-black text-xs whitespace-nowrap">
+                      Kirim Link
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" @click="updateBookingStatus(b.bookingId || b.id, 'Disetujui')" class="px-3 py-1.5 bg-emerald-300 hover:bg-emerald-400 text-black font-black rounded-xl border-2 border-black text-xs">Setujui</button>
+                  <button type="button" @click="updateBookingStatus(b.bookingId || b.id, 'Selesai')" class="px-3 py-1.5 bg-cyan-300 hover:bg-cyan-400 text-black font-black rounded-xl border-2 border-black text-xs">Tandai Selesai</button>
+                  <button type="button" @click="updateBookingStatus(b.bookingId || b.id, 'Pending')" class="px-3 py-1.5 bg-amber-300 hover:bg-amber-400 text-black font-black rounded-xl border-2 border-black text-xs">Pending</button>
+                </div>
+                <button type="button" @click="deleteBooking(b.bookingId || b.id)" class="px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white font-black rounded-xl border-2 border-black text-xs">Hapus</button>
               </div>
             </div>
           </template>
@@ -756,17 +772,15 @@
   <!-- Modal Login / Daftar Mahasiswa -->
   <div x-show="authModal.isOpen"
        x-cloak
-       class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+       class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
        style="display: none;">
-    <div class="bg-slate-900 border-4 border-black rounded-3xl max-w-md w-full p-6 shadow-[8px_8px_0px_0px_#000] space-y-5">
+    <div @click.outside="closeAuthModal()" class="bg-slate-900 border-4 border-black rounded-3xl max-w-md w-full p-6 shadow-[8px_8px_0px_0px_#000] space-y-5">
       <div class="flex items-center justify-between">
         <h3 class="text-xl font-black font-space text-cyan-300">Akun Mahasiswa CurhatDeck</h3>
-        <button type="button" @click="closeAuthModal()" class="p-1.5 rounded-xl bg-slate-800 border-2 border-black text-slate-300 hover:text-white">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <button type="button" @click="closeAuthModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-black flex items-center justify-center font-black">✕</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 bg-slate-800 p-1.5 rounded-2xl border-2 border-black">
+      <div class="grid grid-cols-2 gap-2 bg-slate-800 p-1 rounded-2xl border-2 border-black">
         <button type="button"
                 @click="authModal.mode = 'login'"
                 :class="authModal.mode === 'login' ? 'bg-cyan-300 text-black font-black' : 'text-slate-300 font-bold'"
@@ -777,40 +791,36 @@
                 class="py-2 rounded-xl text-xs transition-all">Daftar Akun</button>
       </div>
 
-      <form x-show="authModal.mode === 'login'" @submit.prevent="loginStudent()" class="space-y-3">
+      <form x-show="authModal.mode === 'login'" @submit.prevent="loginStudent()" class="space-y-4">
         <div>
-          <label class="block text-xs font-extrabold text-slate-300 mb-1">Nama atau Email</label>
-          <input type="text" x-model="authModal.loginForm.name" placeholder="Nama atau email" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
+          <label class="block text-xs font-bold text-slate-300 mb-1">Nama Panggilan / Email</label>
+          <input type="text" x-model="authModal.loginForm.name" placeholder="Nama atau email terdaftar" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
         </div>
         <div>
-          <label class="block text-xs font-extrabold text-slate-300 mb-1">Password</label>
-          <input type="password" x-model="authModal.loginForm.password" placeholder="Password" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
+          <label class="block text-xs font-bold text-slate-300 mb-1">Password</label>
+          <input type="password" x-model="authModal.loginForm.password" placeholder="Password akun kamu" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
         </div>
-        <button type="submit" class="w-full py-3 bg-cyan-300 hover:bg-cyan-400 text-black font-black rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] text-sm">
-          Masuk Mahasiswa
-        </button>
+        <button type="submit" class="w-full py-3 bg-cyan-300 hover:bg-cyan-400 text-black font-black rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] text-sm">Masuk Sekarang</button>
       </form>
 
       <form x-show="authModal.mode === 'register'" @submit.prevent="registerStudent()" class="space-y-3">
         <div>
-          <label class="block text-xs font-extrabold text-slate-300 mb-1">Nama Lengkap / Panggilan</label>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Nama Lengkap / Panggilan *</label>
           <input type="text" x-model="authModal.registerForm.name" placeholder="Nama kamu" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
         </div>
         <div>
-          <label class="block text-xs font-extrabold text-slate-300 mb-1">Email (Opsional)</label>
-          <input type="email" x-model="authModal.registerForm.email" placeholder="nama@email.com" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
+          <label class="block text-xs font-bold text-slate-300 mb-1">Email (Opsional)</label>
+          <input type="email" x-model="authModal.registerForm.email" placeholder="nama@polimedia.ac.id" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
         </div>
         <div>
-          <label class="block text-xs font-extrabold text-slate-300 mb-1">Jurusan / Prodi</label>
-          <input type="text" x-model="authModal.registerForm.faculty" placeholder="Contoh: Multimedia" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
+          <label class="block text-xs font-bold text-slate-300 mb-1">Jurusan / Prodi (Opsional)</label>
+          <input type="text" x-model="authModal.registerForm.faculty" placeholder="Contoh: TRM / Desain Grafis" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
         </div>
         <div>
-          <label class="block text-xs font-extrabold text-slate-300 mb-1">Password (Min. 4 Karakter)</label>
-          <input type="password" x-model="authModal.registerForm.password" placeholder="Buat password" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
+          <label class="block text-xs font-bold text-slate-300 mb-1">Buat Password (Min. 4 Karakter) *</label>
+          <input type="password" x-model="authModal.registerForm.password" placeholder="Minimal 4 karakter" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
         </div>
-        <button type="submit" class="w-full py-3 bg-pink-500 hover:bg-pink-400 text-black font-black rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] text-sm">
-          Daftar Akun Mahasiswa
-        </button>
+        <button type="submit" class="w-full py-3 bg-pink-500 hover:bg-pink-400 text-black font-black rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] text-sm">Daftar Akun Mahasiswa</button>
       </form>
     </div>
   </div>
@@ -818,17 +828,15 @@
   <!-- Modal Login / Daftar Konselor -->
   <div x-show="counselorAuthModal.isOpen"
        x-cloak
-       class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+       class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
        style="display: none;">
-    <div class="bg-slate-900 border-4 border-black rounded-3xl max-w-md w-full p-6 shadow-[8px_8px_0px_0px_#000] space-y-5">
+    <div @click.outside="closeCounselorAuthModal()" class="bg-slate-900 border-4 border-black rounded-3xl max-w-md w-full p-6 shadow-[8px_8px_0px_0px_#000] space-y-5">
       <div class="flex items-center justify-between">
         <h3 class="text-xl font-black font-space text-yellow-300">Portal Konselor CurhatDeck</h3>
-        <button type="button" @click="closeCounselorAuthModal()" class="p-1.5 rounded-xl bg-slate-800 border-2 border-black text-slate-300 hover:text-white">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <button type="button" @click="closeCounselorAuthModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-black flex items-center justify-center font-black">✕</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 bg-slate-800 p-1.5 rounded-2xl border-2 border-black">
+      <div class="grid grid-cols-2 gap-2 bg-slate-800 p-1 rounded-2xl border-2 border-black">
         <button type="button"
                 @click="counselorAuthModal.mode = 'login'"
                 :class="counselorAuthModal.mode === 'login' ? 'bg-yellow-300 text-black font-black' : 'text-slate-300 font-bold'"
@@ -839,40 +847,36 @@
                 class="py-2 rounded-xl text-xs transition-all">Daftar Konselor</button>
       </div>
 
-      <form x-show="counselorAuthModal.mode === 'login'" @submit.prevent="loginCounselor()" class="space-y-3">
+      <form x-show="counselorAuthModal.mode === 'login'" @submit.prevent="loginCounselor()" class="space-y-4">
         <div>
-          <label class="block text-xs font-extrabold text-slate-300 mb-1">Email atau Nama Konselor</label>
-          <input type="text" x-model="counselorAuthModal.loginForm.identifier" placeholder="konselor@email.com" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
+          <label class="block text-xs font-bold text-slate-300 mb-1">Email atau Nama Konselor</label>
+          <input type="text" x-model="counselorAuthModal.loginForm.identifier" placeholder="konselor@polimedia.ac.id" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
         </div>
         <div>
-          <label class="block text-xs font-extrabold text-slate-300 mb-1">Password</label>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Password</label>
           <input type="password" x-model="counselorAuthModal.loginForm.password" placeholder="Password konselor" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
         </div>
-        <button type="submit" class="w-full py-3 bg-yellow-300 hover:bg-yellow-400 text-black font-black rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] text-sm">
-          Masuk ke Dashboard Konselor
-        </button>
+        <button type="submit" class="w-full py-3 bg-yellow-300 hover:bg-yellow-400 text-black font-black rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] text-sm">Masuk Mode Konselor</button>
       </form>
 
       <form x-show="counselorAuthModal.mode === 'register'" @submit.prevent="registerCounselor()" class="space-y-3">
         <div>
-          <label class="block text-xs font-extrabold text-slate-300 mb-1">Nama Lengkap Konselor</label>
-          <input type="text" x-model="counselorAuthModal.registerForm.name" placeholder="Nama konselor" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
+          <label class="block text-xs font-bold text-slate-300 mb-1">Nama Lengkap Konselor *</label>
+          <input type="text" x-model="counselorAuthModal.registerForm.name" placeholder="Nama lengkap &amp; gelar" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
         </div>
         <div>
-          <label class="block text-xs font-extrabold text-slate-300 mb-1">Email Konselor</label>
-          <input type="email" x-model="counselorAuthModal.registerForm.email" placeholder="konselor@email.com" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
+          <label class="block text-xs font-bold text-slate-300 mb-1">Email Konselor *</label>
+          <input type="email" x-model="counselorAuthModal.registerForm.email" placeholder="konselor@polimedia.ac.id" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
         </div>
         <div>
-          <label class="block text-xs font-extrabold text-slate-300 mb-1">Bidang / Spesialisasi</label>
-          <input type="text" x-model="counselorAuthModal.registerForm.specialty" placeholder="Konseling Akademik &amp; Mahasiswa" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
+          <label class="block text-xs font-bold text-slate-300 mb-1">Bidang / Spesialisasi</label>
+          <input type="text" x-model="counselorAuthModal.registerForm.specialty" placeholder="Contoh: Konseling Akademik &amp; Stres Mahasiswa" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
         </div>
         <div>
-          <label class="block text-xs font-extrabold text-slate-300 mb-1">Password (Min. 4 Karakter)</label>
-          <input type="password" x-model="counselorAuthModal.registerForm.password" placeholder="Buat password" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
+          <label class="block text-xs font-bold text-slate-300 mb-1">Password (Min. 4 Karakter) *</label>
+          <input type="password" x-model="counselorAuthModal.registerForm.password" placeholder="Minimal 4 karakter" class="w-full bg-slate-800 border-2 border-black rounded-xl px-3.5 py-2.5 text-sm text-white">
         </div>
-        <button type="submit" class="w-full py-3 bg-pink-500 hover:bg-pink-400 text-black font-black rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] text-sm">
-          Daftar Akun Konselor
-        </button>
+        <button type="submit" class="w-full py-3 bg-pink-500 hover:bg-pink-400 text-black font-black rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000] text-sm">Daftar Akun Konselor</button>
       </form>
     </div>
   </div>
@@ -880,35 +884,52 @@
   <!-- Modal SOS Darurat -->
   <div x-show="showSosModal"
        x-cloak
-       class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+       class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
        style="display: none;">
-    <div class="bg-slate-900 border-4 border-black rounded-3xl max-w-md w-full p-6 shadow-[8px_8px_0px_0px_#000] space-y-4">
+    <div @click.outside="showSosModal = false" class="bg-slate-900 border-4 border-black rounded-3xl max-w-md w-full p-6 shadow-[8px_8px_0px_0px_#000] space-y-4">
       <div class="flex items-center justify-between">
-        <span class="px-3 py-1 rounded-full bg-red-500 text-white text-xs font-black border-2 border-black">Bantuan Darurat SOS</span>
-        <button type="button" @click="showSosModal = false" class="p-1.5 rounded-xl bg-slate-800 border-2 border-black text-slate-300 hover:text-white">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <span class="px-3 py-1 rounded-full bg-red-500 text-white text-xs font-black border-2 border-black inline-flex items-center gap-1.5">
+          <i data-lucide="siren" class="w-3.5 h-3.5"></i>
+          <span>Bantuan Darurat (SOS)</span>
+        </span>
+        <button type="button" @click="showSosModal = false" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-black flex items-center justify-center font-black">✕</button>
       </div>
-      <h3 class="text-xl font-black font-space text-white">Kamu Nggak Harus Menghadapi Ini Sendirian</h3>
+
+      <h3 class="text-xl font-black font-space text-white">Kamu Nggak Harus Hadapi Ini Sendirian</h3>
       <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-        Jika kamu sedang berada dalam kondisi krisis atau membutuhkan pertolongan segera, hubungi layanan darurat atau konselor kampus terdekat.
+        Kalau pikiran atau perasaanmu sedang terasa terlalu berat atau tidak aman, segera hubungi layanan darurat atau orang terdekat yang kamu percaya.
       </p>
-      <div class="bg-slate-800 border-2 border-black rounded-2xl p-3.5 text-xs space-y-1.5">
-        <div><strong>Layanan Darurat Nasional:</strong> 119</div>
-        <div><strong>Konseling Kampus:</strong> Ajukan sesi 1-on-1 melalui menu Sesi Privat Konselor.</div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="bg-slate-800 border-2 border-black rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <div class="font-black text-yellow-300">Layanan Darurat Nasional Indonesia</div>
+            <div class="text-slate-400">Ambulans &amp; layanan darurat terpadu</div>
+          </div>
+          <span class="font-mono text-base font-black bg-red-500 text-white px-3 py-1 rounded-xl border border-black">119</span>
+        </div>
+        <div class="bg-slate-800 border-2 border-black rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <div class="font-black text-cyan-300">Sesi Konseling Privat CurhatDeck</div>
+            <div class="text-slate-400">Jadwalkan obrolan 1-on-1 dengan konselor</div>
+          </div>
+          <button type="button" @click="showSosModal = false; currentRole = 'student'; activeTab = 'booking'; refreshIcons()" class="px-3 py-1.5 bg-pink-500 text-black font-black rounded-xl border border-black">Booking</button>
+        </div>
       </div>
-      <button type="button" @click="showSosModal = false" class="w-full py-2.5 bg-yellow-300 text-black font-black rounded-xl border-2 border-black text-xs">
-        Mengerti, Tutup
+
+      <button type="button" @click="showSosModal = false" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-2xl border-2 border-black text-xs">
+        Tutup
       </button>
     </div>
   </div>
 
-  <!-- Footer -->
-  <footer class="border-t-4 border-black bg-slate-900 py-4 px-4 sm:px-6 text-xs text-slate-400">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <span>CurhatDeck • Ruang Cerita Mahasiswa</span>
-      <span>Pastikan URL webhook n8n HTTPS aktif di konfigurasi produksi.</span>
+  <!-- Footer (Tanggal & Jam Dihapus) -->
+  <footer class="border-t-4 border-black bg-slate-900 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <div>CurhatDeck • Peer-to-Peer &amp; AI Venting Zone</div>
+      <div class="font-mono text-slate-400">Ruang Aman Mahasiswa Polimedia</div>
     </div>
   </footer>
+
 </body>
 </html>
