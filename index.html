@@ -84,6 +84,12 @@
     body.theme-light .text-slate-400 {
       color: #475569 !important;
     }
+    body.theme-light .text-yellow-300 {
+      color: #92400e !important;
+    }
+    body.theme-light .text-cyan-300 {
+      color: #0e7490 !important;
+    }
     body.theme-light .border-slate-800,
     body.theme-light .border-slate-700,
     body.theme-light .border-slate-600 {
@@ -179,6 +185,14 @@
             </template>
           </div>
         </template>
+
+        <!-- Widget Tanggal, Bulan, Tahun & Jam WIB -->
+        <div class="hidden xl:flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000] text-xs font-mono">
+          <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-cyan-300"></i>
+          <span class="text-slate-200 font-semibold" x-text="currentDateLabel"></span>
+          <span class="text-slate-600">•</span>
+          <span class="text-yellow-300 font-black" x-text="currentTimeLabel"></span>
+        </div>
 
         <!-- Toggle Mode Terang / Gelap -->
         <button type="button"
