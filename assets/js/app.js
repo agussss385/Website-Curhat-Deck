@@ -568,6 +568,8 @@ function appData() {
 
     updateClock() {
       const now = new Date();
+      const pad2 = (n) => String(n).padStart(2, "0");
+
       try {
         this.currentDateLabel = new Intl.DateTimeFormat("id-ID", {
           weekday: "short",
@@ -577,22 +579,27 @@ function appData() {
           timeZone: "Asia/Jakarta"
         }).format(now);
 
-        const hm = new Intl.DateTimeFormat("id-ID", {
+        const parts = new Intl.DateTimeFormat("en-GB", {
           hour: "2-digit",
           minute: "2-digit",
+          second: "2-digit",
           hour12: false,
           timeZone: "Asia/Jakarta"
-        })
-          .format(now)
-          .replace(".", ":");
+        }).formatToParts(now);
 
-        this.currentTimeLabel = `${hm} WIB`;
+        const hh = parts.find((p) => p.type === "hour")?.value || pad2(now.getHours());
+        const mm = parts.find((p) => p.type === "minute")?.value || pad2(now.getMinutes());
+        const ss = parts.find((p) => p.type === "second")?.value || pad2(now.getSeconds());
+
+        this.currentTimeLabel = `${hh}:${mm}:${ss} WIB`;
       } catch (_) {
-        this.currentDateLabel = now.toLocaleDateString("id-ID");
-        this.currentTimeLabel = now.toLocaleTimeString("id-ID", {
-          hour: "2-digit",
-          minute: "2-digit"
+        this.currentDateLabel = now.toLocaleDateString("id-ID", {
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
         });
+        this.currentTimeLabel = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())} WIB`;
       }
     },
 
@@ -603,7 +610,7 @@ function appData() {
       }
       this._clockTimer = setInterval(() => {
         this.updateClock();
-      }, 15000);
+      }, 1000);
     },
 
     init() {
