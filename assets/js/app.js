@@ -180,7 +180,7 @@ function extractGeminiReplyText(payload) {
   return "";
 }
 
-const DEFAULT_BOOKING_WEBHOOK_URL = "https://yesterday-lifestyle-pour-onto.trycloudflare.com/webhook/curhatdeck-router";
+const DEFAULT_BOOKING_WEBHOOK_URL = "https://convention-regard-associated-albums.trycloudflare.com/webhook/curhatdeck-router";
 
 function resolveWebhookEndpoint(cfg = {}) {
   const rawEndpoint = String(
