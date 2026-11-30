@@ -5,9 +5,9 @@ const RAW_CONFIG = {
   GEMINI_MODEL: "gemini-3-flash-preview",
 
   // Endpoint webhook n8n untuk notifikasi booking & email via Cloudflare Tunnel
-  BOOKING_ENDPOINT: "https://yesterday-lifestyle-pour-onto.trycloudflare.com/webhook/curhatdeck-router",
-  BOOKING_WEBHOOK_URL: "https://yesterday-lifestyle-pour-onto.trycloudflare.com/webhook/curhatdeck-router",
-  N8N_WEBHOOK_URL: "https://yesterday-lifestyle-pour-onto.trycloudflare.com/webhook/curhatdeck-router",
+  BOOKING_ENDPOINT: "https://convention-regard-associated-albums.trycloudflare.com/webhook/curhatdeck-router",
+  BOOKING_WEBHOOK_URL: "https://convention-regard-associated-albums.trycloudflare.com/webhook/curhatdeck-router",
+  N8N_WEBHOOK_URL: "https://convention-regard-associated-albums.trycloudflare.com/webhook/curhatdeck-router",
   AI_CHAT_ENDPOINT: "",
 
   // System Instruction CurhatBuddy untuk mahasiswa Polimedia di CurhatDeck
