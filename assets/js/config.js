@@ -1,8 +1,8 @@
 // Configuration File
 const RAW_CONFIG = {
-  // Gemini API langsung (diisi otomatis saat build Vercel dari Environment Variable)
-  GEMINI_API_KEY: "__VERCEL_GEMINI_API_KEY__",
-  GEMINI_MODEL: "gemini-3-flash-preview",
+  // OpenRouter API (prioritas utama jika OPENROUTER_API_KEY diisi saat build Vercel)
+  OPENROUTER_API_KEY: "__VERCEL_OPENROUTER_API_KEY__",
+  OPENROUTER_MODEL: "nousresearch/hermes-3-llama-3.1-70b",
 
   // Endpoint webhook n8n untuk notifikasi booking & email via Cloudflare Tunnel
   BOOKING_ENDPOINT:
@@ -27,18 +27,19 @@ Cara ngobrol kamu:
 };
 
 // Bersihkan placeholder jika belum diganti saat build serta rapikan whitespace
-const rawKey = String(RAW_CONFIG.GEMINI_API_KEY ?? "").trim();
-const normalizedKeyInput =
-  !rawKey ||
-  rawKey === "__VERCEL_GEMINI_API_KEY__" ||
-  rawKey.startsWith("__VERCEL_")
-    ? ""
-    : rawKey;
+const sanitizeSecret = (val) => {
+  const raw = String(val ?? "").trim();
+  if (!raw || raw.startsWith("__VERCEL_")) return "";
+  return raw.replace(/^["']+|["']+$/g, "").replace(/[\r\n\t\s]+/g, "").trim();
+};
 
-const cleanApiKey = normalizedKeyInput
-  .replace(/^["']+|["']+$/g, "")
-  .replace(/[\r\n\t\s]+/g, "")
-  .trim();
+const cleanOpenRouterKey = sanitizeSecret(RAW_CONFIG.OPENROUTER_API_KEY);
+const cleanOpenRouterModel =
+  String(RAW_CONFIG.OPENROUTER_MODEL || "nousresearch/hermes-3-llama-3.1-70b")
+    .replace(/^["']+|["']+$/g, "")
+    .trim() || "nousresearch/hermes-3-llama-3.1-70b";
+
+const cleanApiKey = sanitizeSecret(RAW_CONFIG.GEMINI_API_KEY);
 
 const cleanModel =
   String(RAW_CONFIG.GEMINI_MODEL || "gemini-2.5-flash")
@@ -63,6 +64,8 @@ const cleanAiChatUrl = String(RAW_CONFIG.AI_CHAT_ENDPOINT || "")
 
 window.CONFIG = {
   ...RAW_CONFIG,
+  OPENROUTER_API_KEY: cleanOpenRouterKey,
+  OPENROUTER_MODEL: cleanOpenRouterModel,
   GEMINI_API_KEY: cleanApiKey,
   GEMINI_MODEL: cleanModel,
   BOOKING_ENDPOINT: cleanBookingUrl,
