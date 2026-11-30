@@ -225,7 +225,7 @@ async function fetchGeminiResponse(chatMessages = []) {
         : {};
 
   const apiKey = String(cfg.GEMINI_API_KEY || "").trim();
-  const model = String(cfg.GEMINI_MODEL || "gemini-2.5-flash").trim();
+  const model = String(cfg.GEMINI_MODEL || "gemini-3-flash-preview").trim();
 
   const defaultPolimediaSystemInstruction = `Kamu adalah CurhatBuddy di platform CurhatDeck, teman ngobrol santai untuk mahasiswa Polimedia (Politeknik Negeri Media Kreatif). Curhat di sini adalah ruang aman buat mencurahkan isi hati, unek-unek, capek, atau pikiran yang lagi menumpuk tanpa dihakimi.
 
@@ -1171,6 +1171,13 @@ function appData() {
       ];
       this.refreshIcons();
       this.scrollChatToBottom();
+    },
+
+    async sendQuickPrompt(promptText = "") {
+      if (!this.ensureStudentLoggedIn("CurhatBuddy AI")) {
+        return;
+      }
+      return this.sendMessage(promptText);
     },
 
     async sendChatMessage(customPrompt = "") {
