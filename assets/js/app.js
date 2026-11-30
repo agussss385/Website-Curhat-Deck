@@ -154,7 +154,8 @@ function extractGeminiReplyText(payload) {
   const parts = item.candidates?.[0]?.content?.parts;
   if (Array.isArray(parts) && parts.length > 0) {
     const joinedParts = parts
-      .map((p) => (p && typeof p.text === "string" ? p.text : ""))
+      .filter((p) => p && !p.thought && typeof p.text === "string")
+      .map((p) => p.text)
       .join("");
     if (joinedParts.trim()) {
       return sanitizePlainChatText(joinedParts.trim());
@@ -284,8 +285,11 @@ Cara ngobrol kamu:
         },
         contents,
         generationConfig: {
-          maxOutputTokens: 500,
-          temperature: 0.8
+          maxOutputTokens: 1024,
+          temperature: 0.8,
+          thinkingConfig: {
+            thinkingBudget: 0
+          }
         }
       })
     });
