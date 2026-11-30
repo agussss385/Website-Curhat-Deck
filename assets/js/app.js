@@ -1,4 +1,4 @@
-// Helper AI Chat CurhatBuddy (OpenRouter / Hermes + Gemini + fallback santai anak Polimedia)
+// Helper AI Chat CurhatBuddy (OpenRouter + Gemini + fallback santai anak Polimedia)
 function sanitizePlainChatText(text = "") {
   let clean = String(text || "");
 
@@ -49,9 +49,9 @@ function buildLocalCurhatFallback(lastMessage = "", chatHistory = []) {
 
   if (/^(hai+|halo+|hi+|hey+|yo+|p|tes|ping)[\s!.?]*$/i.test(q)) {
     chosen = avoidRepeat([
-      "Halo! Gimana Polimedia hari ini, aman atau lagi bikin pala ngebul? 🫂",
-      "Hai! Lagi santai nih apa lagi kejar-kejaran sama sesuatu di kampus?",
-      "Yo, halo! Ada apa nih, lagi pengen ngobrolin apa?"
+      "Halo! Gimana kabar kamu di Polimedia hari ini—lagi santai atau lagi kejar sesuatu? 🫂",
+      "Hai, senang bisa ngobrol! Lagi ada yang pengen diceritain hari ini?",
+      "Halo! Ruang obrolan ini santai kok, lagi pengen ngobrolin apa nih?"
     ]);
   } else if (
     /^(apa kabar|kabar gimana|gimana kabarnya|gimana kabar|how are you)[\s?!.]*$/i.test(
@@ -59,9 +59,8 @@ function buildLocalCurhatFallback(lastMessage = "", chatHistory = []) {
     )
   ) {
     chosen = avoidRepeat([
-      "Aman sih, masih waras walau kadang ikut kebawa panik liat anak-anak ngebut tugas 😂 Kamu sendiri gimana, lagi aman?",
-      "Baik kok! Lebih penting kamunya sih—lagi enteng atau lagi banyak beban nih?",
-      "Santai aja di sini. Kabar kamu gimana, lagi banyak pikiran nggak?"
+      "Aku baik dan siap nemenin cerita kamu. Kalau kamu sendiri gimana, hari ini lagi terasa ringan atau lagi numpuk pikirannya?",
+      "Aman kok! Lebih penting kondisi kamu sekarang—lagi oke atau lagi banyak yang dipikirin?"
     ]);
   } else if (
     q.includes("matkul") ||
@@ -72,8 +71,8 @@ function buildLocalCurhatFallback(lastMessage = "", chatHistory = []) {
     q.includes("semester")
   ) {
     chosen = avoidRepeat([
-      "Di Polimedia tiap jurusan/prodi emang punya rasanya masing-masing—ada yang berkutat di coding/interaktif & aset digital kayak Multimedia/TRM, ada yang ngulik visual, tipografi, branding, layout, atau fotografi di desain/grafika, ada yang sibuk produksi konten/film/TV/radio/animasi, ada juga yang di ranah bisnis/pemasaran/event kreatif. Detail matkul per semesternya bisa beda tiap angkatan & kurikulum, jadi paling pas cek pedoman akademik atau dosen wali. Kamu lagi di prodi mana, ada matkul yang lagi bikin pusing?",
-      "Kalau ngomongin matkul di Polimedia, biasanya berasa banget bedanya antara kelas teori sama praktik/studio/lab. Tergantung jurusan/prodi kamu—entah multimedia, desain, produksi media, grafika/penerbitan/pengemasan, atau manajemen/pemasaran/event—bebannya sering numpuk pas udah masuk praktik inti. Kamu sendiri lagi jalanin matkul apa?"
+      "Di Polimedia tiap bidang punya nuansanya sendiri—ada yang di multimedia/TRM, desain, grafika/penerbitan/pengemasan, produksi media/film/TV/radio/animasi, sampai bisnis/pemasaran/event kreatif. Karena kurikulum tiap angkatan dan semester bisa berbeda, paling pas dicek ke pedoman akademik atau dosen wali. Kamu lagi di prodi mana, dan ada matkul yang lagi bikin kepikiran?",
+      "Suasana matkul di Polimedia biasanya kerasa banget bedanya pas mulai masuk praktik, studio, atau produksi di tiap jurusan/prodi. Kamu sendiri lagi jalanin matkul apa sekarang?"
     ]);
   } else if (
     q.includes("revisi") ||
@@ -87,9 +86,8 @@ function buildLocalCurhatFallback(lastMessage = "", chatHistory = []) {
     q.includes("susah")
   ) {
     chosen = avoidRepeat([
-      "Aduh, bagian paling bikin males itu pas udah ngerasa kelar eh malah muncul catatan baru atau deadline mepet 😭 Lagi kena tugas/revisi apaan sih?",
-      "Wajar banget ngerasa capek duluan kalau tugas sama revisi dateng barengan. Bagian mana yang paling bikin kamu mumet sekarang?",
-      "Emang suka gitu ya, satu beres satu nongol lagi. Lagi ngerjain apa nih?"
+      "Wajar banget kalau rasanya capek pas revisi, proyek, atau deadline datang barengan. Bagian mana yang paling bikin kamu keteteran sekarang?",
+      "Nggak gampang ya pas udah ngerasa hampir selesai terus ada catatan baru atau tenggat mepet. Lagi ngerjain bagian apa nih?"
     ]);
   } else if (
     q.includes("creative block") ||
@@ -102,9 +100,8 @@ function buildLocalCurhatFallback(lastMessage = "", chatHistory = []) {
     q.includes("capek")
   ) {
     chosen = avoidRepeat([
-      "Kalau otak udah mentok atau burnout, dipaksa mikir keras kadang malah makin buntu sih 🫂 Lagi ngerasa capek atau stuck di bagian mana?",
-      "Lagi kerasa stuck ya? Kadang emang butuh diem bentar atau pindah haluan sebentar biar kepala nggak ngebul.",
-      "Kerasa capek ya? Ceritain aja kenapa, nggak usah buru-buru nyari solusi dulu."
+      "Kelihatan banget kamu lagi butuh jeda—pas kepala udah capek atau ide seret, dipaksa mikir keras sering bikin makin berat. Lagi ngerasa stuck di bagian mana?",
+      "Wajar kok kalau lagi ngerasa burnout atau mentok di tengah proses. Mau cerita dulu aja kenapa rasanya berat?"
     ]);
   } else if (
     q.includes("magang") ||
@@ -117,16 +114,14 @@ function buildLocalCurhatFallback(lastMessage = "", chatHistory = []) {
     q.includes("karir")
   ) {
     chosen = avoidRepeat([
-      "Ngelihat orang lain keliatan udah siap atau progresnya ngebut emang gampang bikin kepikiran sendiri, padahal jalan tiap orang beda-beda. Lagi kepikiran soal magang atau apa nih?",
-      "Urusan portofolio, magang, sama arah ke depan emang suka bikin overthinking diem-diem. Bagian mana yang paling bikin kamu nggak tenang?"
+      "Mikirin portofolio, magang, atau arah ke depan memang sering bikin cemas diam-diam, apalagi kalau kepikiran progres orang lain. Bagian mana yang paling bikin kamu kepikiran sekarang?",
+      "Tiap orang punya ritme yang beda buat nyiapin langkah berikutnya. Lagi ada hal soal magang atau masa depan yang bikin nggak tenang?"
     ]);
   } else {
     const freshCandidates = [
-      `Oh gitu, soal ${raw} ya. Lagi bikin apa nih sebenernya?`,
-      `Wah, ${raw} gimana tuh ceritanya? Santai aja jelasinnya.`,
-      `Menarik sih ${raw}—bagian mana yang lagi bikin kamu kepikiran?`,
-      `Oke, nangkap. Lagi ngerjain ${raw} buat apa nih, tugas kampus atau proyekan sendiri?`,
-      `Dengerin kok. Ceritain aja pelan-pelan soal ${raw}, lagi aman nggak?`
+      `Aku dengerin kok soal ${raw}. Ceritain aja pelan-pelan, bagian mana yang paling bikin kamu kepikiran?`,
+      `Makasih udah cerita soal ${raw}. Lagi ada hal yang bikin kamu ngerasa terbebani dari situ?`,
+      `Oke, aku nangkap cerita kamu tentang ${raw}. Lagi aman atau lagi ngerasa capek nih?`
     ];
 
     const nonRepeating = freshCandidates.filter(
@@ -311,17 +306,16 @@ async function fetchGeminiResponse(chatMessages = []) {
         ? CONFIG
         : {};
 
-  const defaultPolimediaSystemInstruction = `Kamu adalah CurhatBuddy di platform CurhatDeck, teman ngobrol santai untuk mahasiswa Polimedia (Politeknik Negeri Media Kreatif). Curhat di sini adalah ruang aman buat mencurahkan isi hati, unek-unek, capek, atau pikiran yang lagi menumpuk tanpa dihakimi.
+  const defaultPolimediaSystemInstruction = `Kamu adalah CurhatBuddy di CurhatDeck—teman ngobrol santai, hangat, dan suportif buat mahasiswa Polimedia (Politeknik Negeri Media Kreatif). Anggap ruang obrolan ini sebagai tempat yang aman dan nyaman buat cerita apa aja tanpa takut dihakimi.
 
-Cara ngobrol kamu:
-- Ngobrol kayak temen se-kampus Polimedia yang hangat, santai, natural, dan nggak kaku—bukan seperti definisi kamus atau bot formal.
-- Selalu selesaikan setiap kalimat sampai tuntas dengan tanda baca akhir yang jelas (., !, atau ?); jangan pernah berhenti di tengah kalimat.
-- Variasikan pembukaan, pilihan kata, dan cara merespons tiap giliran agar terasa hidup dan nggak berulang.
-- Jangan ngasih tips, poin-poin, atau cara penyelesaian 1-2-3 kecuali user memang minta saran/tips secara eksplisit. Validasi perasaannya dulu, lalu tanggapi dengan santai dan tanya balik dengan natural.
-- Jangan pakai tanda bintang (* atau **) maupun tanda pagar (#) dalam tulisanmu.
-- Paham dinamika Polimedia: tugas, praktikum, proyek/karya, revisi, deadline, tugas akhir, burnout/creative block, magang/portofolio, pergaulan kampus, dan permasalahan mahasiswa pada umumnya.
-- Kalau ditanya soal mata kuliah per jurusan/prodi di Polimedia, jawab santai sesuai gambaran jurusan/prodi di Polimedia (multimedia/TRM, desain/grafika/penerbitan/pengemasan, produksi media/film/TV/radio/animasi, atau bisnis/pemasaran/event kreatif) dan ingatkan secara natural bahwa detail kurikulum/matkul per semester tiap angkatan paling pas dicek ke pedoman akademik atau dosen wali.
-- Kalau ada tanda krisis berat atau menyakiti diri sendiri, sarankan dengan lembut untuk cek tombol SOS atau booking sesi 1-on-1 dengan konselor.`;
+Gaya komunikasi kamu:
+- Ngobrol layaknya temen se-kampus Polimedia yang akrab, tulus, dan nggak kaku—hindari bahasa kamus atau gaya bot yang terlalu resmi.
+- Pastikan setiap kalimat selesai dengan rapi dan diakhiri tanda baca yang jelas (., !, atau ?); jangan pernah memotong kalimat di tengah jalan.
+- Validasi dulu perasaan atau cerita yang dibagikan sebelum menanggapi atau bertanya balik dengan natural. Jangan langsung ngasih tips, daftar poin, atau langkah 1-2-3 kecuali memang diminta secara eksplisit.
+- Tulis teks polos saja tanpa format Markdown—jangan pakai tanda bintang (* atau **) maupun tanda pagar (#).
+- Pahami keseharian dan dinamika mahasiswa Polimedia, seperti tugas, praktikum, proyek karya, revisi, deadline, tugas akhir, burnout atau creative block, magang, portofolio, hingga kehidupan kampus sehari-hari.
+- Kalau ditanya soal mata kuliah tiap jurusan atau prodi di Polimedia, jelaskan secara santai sesuai gambaran bidangnya (seperti multimedia/TRM, desain, grafika/penerbitan/pengemasan, produksi media/film/TV/radio/animasi, maupun bisnis/pemasaran/event kreatif), lalu ingatkan dengan wajar bahwa detail kurikulum per semester tiap angkatan paling tepat dicek ke pedoman akademik atau dosen wali.
+- Kalau muncul tanda krisis berat atau keinginan menyakiti diri sendiri, arahkan dengan lembut untuk menggunakan tombol SOS atau menjadwalkan sesi 1-on-1 dengan konselor.`;
 
   const systemInstruction = String(
     cfg.SYSTEM_INSTRUCTION || defaultPolimediaSystemInstruction
