@@ -1,13 +1,13 @@
 // Configuration File
 window.CONFIG = {
   // Gemini API langsung (tanpa n8n untuk chat AI)
-  GEMINI_API_KEY: "MASUKKAN_API_KEY_GEMINI_KAMU",
+  GEMINI_API_KEY: "AQ.Ab8RN6JaWQ6zENv-WQl9QM2yUzhEe-l4kP6q9UENY48-d9WxPA",
   GEMINI_MODEL: "gemini-2.5-flash",
 
   // Opsional: biarkan kosong ("") jika tidak memakai webhook n8n untuk booking
-  BOOKING_ENDPOINT: "",
-  BOOKING_WEBHOOK_URL: "",
-  N8N_WEBHOOK_URL: "",
+  BOOKING_ENDPOINT: "https://lean-fusion-syndicate-duke.trycloudflare.com/webhook/curhatdeck-router",
+  BOOKING_WEBHOOK_URL: "https://lean-fusion-syndicate-duke.trycloudflare.com/webhook/curhatdeck-router",
+  N8N_WEBHOOK_URL: "https://lean-fusion-syndicate-duke.trycloudflare.com/webhook/curhatdeck-router",
   AI_CHAT_ENDPOINT: "",
 
   // System Instruction CurhatBuddy untuk mahasiswa Polimedia di CurhatDeck
