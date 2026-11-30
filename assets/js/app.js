@@ -327,7 +327,9 @@ async function fetchDirectGeminiResponse(
 
 async function fetchGeminiResponse(chatMessages = []) {
   const cfg =
-    typeof window !== "undefined" && window.CONFIG && typeof window.CONFIG === "object"
+    typeof window !== "undefined" &&
+    window.CONFIG &&
+    typeof window.CONFIG === "object"
       ? window.CONFIG
       : {};
 
@@ -702,6 +704,23 @@ function appData() {
       }
     },
 
+    async copyTextValue(text, label = "Teks", key = "") {
+      const val = String(text || "").trim();
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        if (key) {
+          this.copiedBookingKey = key;
+          setTimeout(() => {
+            if (this.copiedBookingKey === key) this.copiedBookingKey = "";
+          }, 1800);
+        }
+        this.showToast(`${label} disalin ke clipboard.`);
+      } catch (_) {
+        this.showToast(`Gagal menyalin ${label.toLowerCase()}.`, "error");
+      }
+    },
+
     toggleVoiceInput() {
       if (!this.ensureStudentLoggedIn("input suara CurhatBuddy")) return;
       if (!this.speechSupported) {
@@ -809,6 +828,10 @@ function appData() {
       this.refreshIcons();
     },
 
+    openStudentLogin(mode = "login") {
+      return this.openAuthModal(mode);
+    },
+
     closeAuthModal() {
       this.authModal.isOpen = false;
       this.refreshIcons();
@@ -893,6 +916,10 @@ function appData() {
       this.counselorAuthModal.mode = mode === "register" ? "register" : "login";
       this.counselorAuthModal.isOpen = true;
       this.refreshIcons();
+    },
+
+    openCounselorLogin(mode = "login") {
+      return this.openCounselorAuthModal(mode);
     },
 
     closeCounselorAuthModal() {
@@ -990,6 +1017,17 @@ function appData() {
       this.refreshIcons();
     },
 
+    clearChat() {
+      this.chatMessages = [
+        {
+          role: "model",
+          text: "Halo! Aku CurhatBuddy 🫂 Mau ngobrolin masalah di Polimedia, matkul per jurusan, tugas/revisi, atau apa aja yang lagi kepikiran? Santai aja di sini."
+        }
+      ];
+      this.refreshIcons();
+      this.scrollChatToBottom();
+    },
+
     async sendMessage() {
       if (!this.ensureStudentLoggedIn("chat CurhatBuddy")) return;
       const text = String(this.userInput || "").trim();
@@ -1010,6 +1048,7 @@ function appData() {
 
         this.chatMessages.push({ role: "model", text: cleanedReply });
       } catch (err) {
+        console.error("Chat error:", err);
         this.chatMessages.push({
           role: "model",
           text: buildLocalCurhatFallback(text, this.chatMessages)
@@ -1019,6 +1058,10 @@ function appData() {
         this.refreshIcons();
         this.scrollChatToBottom();
       }
+    },
+
+    sendChatMessage() {
+      return this.sendMessage();
     },
 
     async sendWebhookNotification(payload) {
