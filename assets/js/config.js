@@ -1,13 +1,13 @@
 // Configuration File
 const RAW_CONFIG = {
-  // OpenRouter API (prioritas utama jika OPENROUTER_API_KEY diisi saat build Vercel)
-  OPENROUTER_API_KEY: "__VERCEL_OPENROUTER_API_KEY__",
-  OPENROUTER_MODEL: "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",
+  // Dikosongkan karena panggilan AI chat sudah dipusatkan lewat n8n
+  OPENROUTER_API_KEY: "",
+  OPENROUTER_MODEL: "openrouter/free",
   OPENROUTER_MODELS: [
-    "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"
+    "openrouter/free"
   ],
 
-  // Endpoint webhook n8n untuk notifikasi booking & email via Cloudflare Tunnel
+  // Endpoint webhook n8n via Cloudflare Tunnel (menangani booking/email & chat via node If)
   BOOKING_ENDPOINT:
     "https://convention-regard-associated-albums.trycloudflare.com/webhook/curhatdeck-router",
   BOOKING_WEBHOOK_URL:
@@ -36,12 +36,21 @@ const sanitizeSecret = (val) => {
   return raw.replace(/^["']+|["']+$/g, "").replace(/[\r\n\t\s]+/g, "").trim();
 };
 
-const cleanOpenRouterKey = sanitizeSecret(RAW_CONFIG.OPENROUTER_API_KEY);
-
-const cleanOpenRouterModel =
-  String(RAW_CONFIG.OPENROUTER_MODEL || "openrouter/free")
+const sanitizeModelId = (val, fallback = "openrouter/free") => {
+  const cleaned = String(val ?? "")
     .replace(/^["']+|["']+$/g, "")
-    .trim() || "openrouter/free";
+    .trim();
+  if (!cleaned || /^sk-[A-Za-z0-9_-]+$/i.test(cleaned)) {
+    return fallback;
+  }
+  return cleaned;
+};
+
+const cleanOpenRouterKey = sanitizeSecret(RAW_CONFIG.OPENROUTER_API_KEY);
+const cleanOpenRouterModel = sanitizeModelId(
+  RAW_CONFIG.OPENROUTER_MODEL,
+  "openrouter/free"
+);
 
 const cleanOpenRouterModels = Array.from(
   new Set(
@@ -52,7 +61,7 @@ const cleanOpenRouterModels = Array.from(
         : []),
       "openrouter/free"
     ]
-      .map((m) => String(m || "").replace(/^["']+|["']+$/g, "").trim())
+      .map((m) => sanitizeModelId(m, ""))
       .filter(Boolean)
   )
 );
