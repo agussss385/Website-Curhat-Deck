@@ -151,8 +151,17 @@ function extractGeminiReplyText(payload) {
   const item = Array.isArray(payload) ? payload[0] : payload;
   if (!item || typeof item !== "object") return "";
 
+  const parts = item.candidates?.[0]?.content?.parts;
+  if (Array.isArray(parts) && parts.length > 0) {
+    const joinedParts = parts
+      .map((p) => (p && typeof p.text === "string" ? p.text : ""))
+      .join("");
+    if (joinedParts.trim()) {
+      return sanitizePlainChatText(joinedParts.trim());
+    }
+  }
+
   const candidates = [
-    item.candidates?.[0]?.content?.parts?.[0]?.text,
     item.content?.parts?.[0]?.text,
     item.reply,
     item.text,
@@ -180,7 +189,8 @@ function extractGeminiReplyText(payload) {
   return "";
 }
 
-const DEFAULT_BOOKING_WEBHOOK_URL = "https://convention-regard-associated-albums.trycloudflare.com/webhook/curhatdeck-router";
+const DEFAULT_BOOKING_WEBHOOK_URL =
+  "https://convention-regard-associated-albums.trycloudflare.com/webhook/curhatdeck-router";
 
 function resolveWebhookEndpoint(cfg = {}) {
   const rawEndpoint = String(
@@ -217,15 +227,16 @@ async function fetchGeminiResponse(chatMessages = []) {
   const apiKey = String(cfg.GEMINI_API_KEY || "").trim();
   const model = String(cfg.GEMINI_MODEL || "gemini-2.5-flash").trim();
 
-  const defaultPolimediaSystemInstruction = `Kamu adalah CurhatBuddy di platform CurhatDeck, teman ngobrol santai untuk mahasiswa Polimedia (Politeknik Negeri Media Kreatif).
+  const defaultPolimediaSystemInstruction = `Kamu adalah CurhatBuddy di platform CurhatDeck, teman ngobrol santai untuk mahasiswa Polimedia (Politeknik Negeri Media Kreatif). Curhat di sini adalah ruang aman buat mencurahkan isi hati, unek-unek, capek, atau pikiran yang lagi menumpuk tanpa dihakimi.
 
 Cara ngobrol kamu:
-- Ngobrol kayak temen se-kampus Polimedia yang santai, natural, hangat, dan nggak kaku.
+- Ngobrol kayak temen se-kampus Polimedia yang hangat, santai, natural, dan nggak kaku—bukan seperti definisi kamus atau bot formal.
+- Selalu selesaikan setiap kalimat sampai tuntas dengan tanda baca akhir yang jelas (., !, atau ?); jangan pernah berhenti di tengah kalimat.
 - Variasikan pembukaan, pilihan kata, dan cara merespons tiap giliran agar terasa hidup dan nggak berulang.
-- Jangan ngasih tips, poin-poin, atau cara penyelesaian 1-2-3 kecuali user memang minta saran/tips secara eksplisit. Cukup respon sewajarnya obrolan sehari-hari, validasi perasaannya, dan tanya atau tanggapi dengan santai.
-- Jangan pakai tanda bintang (* atau **) maupun tanda pagar (#) dalam tulisanmu, dan jangan pakai template kaku kayak "Denger kok soal..." atau gaya bot customer service yang formal dan menggurui.
-- Paham konteks Polimedia: tugas/praktikum/proyek/karya, revisi, deadline, tugas akhir, burnout/creative block, magang/portofolio, pergaulan kampus, dan permasalahan mahasiswa pada umumnya.
-- Kalau ditanya soal mata kuliah per jurusan/prodi di Polimedia, jawab santai sesuai gambaran jurusan/prodi di Polimedia (seperti multimedia/TRM, desain/grafika/penerbitan/pengemasan, produksi media/film/TV/radio/animasi, atau bisnis/pemasaran/event kreatif) dan ingatkan secara natural bahwa detail kurikulum/matkul per semester tiap angkatan paling pas dicek ke pedoman akademik atau dosen wali.
+- Jangan ngasih tips, poin-poin, atau cara penyelesaian 1-2-3 kecuali user memang minta saran/tips secara eksplisit. Validasi perasaannya dulu, lalu tanggapi dengan santai dan tanya balik dengan natural.
+- Jangan pakai tanda bintang (* atau **) maupun tanda pagar (#) dalam tulisanmu.
+- Paham dinamika Polimedia: tugas, praktikum, proyek/karya, revisi, deadline, tugas akhir, burnout/creative block, magang/portofolio, pergaulan kampus, dan permasalahan mahasiswa pada umumnya.
+- Kalau ditanya soal mata kuliah per jurusan/prodi di Polimedia, jawab santai sesuai gambaran jurusan/prodi di Polimedia (multimedia/TRM, desain/grafika/penerbitan/pengemasan, produksi media/film/TV/radio/animasi, atau bisnis/pemasaran/event kreatif) dan ingatkan secara natural bahwa detail kurikulum/matkul per semester tiap angkatan paling pas dicek ke pedoman akademik atau dosen wali.
 - Kalau ada tanda krisis berat atau menyakiti diri sendiri, sarankan dengan lembut untuk cek tombol SOS atau booking sesi 1-on-1 dengan konselor.`;
 
   const systemInstruction = String(
@@ -273,7 +284,7 @@ Cara ngobrol kamu:
         },
         contents,
         generationConfig: {
-          maxOutputTokens: 350,
+          maxOutputTokens: 500,
           temperature: 0.8
         }
       })
@@ -528,15 +539,11 @@ function appData() {
       }
     },
 
-    // State Mode Terang / Gelap
     theme: "dark",
-
-    // State Jam & Tanggal Real-Time (WIB)
     currentDateLabel: "",
     currentTimeLabel: "",
     _clockTimer: null,
 
-    // State Tambahan: Mikrofon, Maskot Responsif, Salin & Dashboard Konselor
     isListening: false,
     speechSupported:
       typeof window !== "undefined" &&
@@ -549,7 +556,6 @@ function appData() {
     bookingSearch: "",
     copiedBookingKey: "",
 
-    // State & Helper Mood Check + Grounding Note
     selectedMood: "",
     moodOptions: [
       { label: "Overthinking", emoji: "🌀", prompt: "Kepala lagi penuh banget dan gampang overthinking nih." },
@@ -857,6 +863,145 @@ function appData() {
       } catch (_) {}
     },
 
+    openAuthModal(mode = "login") {
+      this.authModal.mode = mode === "register" ? "register" : "login";
+      if (this.studentUser && !this.authModal.loginForm.name) {
+        this.authModal.loginForm.name = this.studentUser.name || "";
+      }
+      this.authModal.isOpen = true;
+      this.refreshIcons();
+    },
+
+    closeAuthModal() {
+      this.authModal.isOpen = false;
+      this.refreshIcons();
+    },
+
+    registerStudent() {
+      const name = String(this.authModal.registerForm.name || "").trim();
+      const email = String(this.authModal.registerForm.email || "")
+        .trim()
+        .toLowerCase();
+      const faculty = String(this.authModal.registerForm.faculty || "").trim();
+      const password = String(this.authModal.registerForm.password || "");
+
+      if (!name) {
+        this.showToast("Nama lengkap wajib diisi!", "error");
+        return;
+      }
+
+      if (!email || !this.isValidEmail(email)) {
+        this.showToast("Masukkan email yang valid!", "error");
+        return;
+      }
+
+      if (!password || password.length < 4) {
+        this.showToast("Password minimal 4 karakter!", "error");
+        return;
+      }
+
+      const accounts = loadStudentAccounts();
+      const exists = accounts.some(
+        (acc) =>
+          String(acc.email || "").toLowerCase() === email ||
+          String(acc.name || "").toLowerCase() === name.toLowerCase()
+      );
+
+      if (exists) {
+        this.showToast(
+          "Akun mahasiswa sudah terdaftar. Silakan masuk.",
+          "error"
+        );
+        this.authModal.loginForm.name = name;
+        this.authModal.mode = "login";
+        this.refreshIcons();
+        return;
+      }
+
+      const newAcc = {
+        id: `std-${Date.now()}`,
+        name,
+        email,
+        faculty: faculty || "Polimedia",
+        password
+      };
+
+      accounts.unshift(newAcc);
+      saveStudentAccounts(accounts);
+
+      this.authModal.loginForm.name = name;
+      this.authModal.loginForm.password = "";
+      this.authModal.registerForm = {
+        name: "",
+        email: "",
+        faculty: "",
+        password: ""
+      };
+      this.authModal.mode = "login";
+      this.showToast(`Akun ${name} berhasil dibuat! Silakan masuk.`);
+      this.refreshIcons();
+    },
+
+    loginStudent() {
+      const nameInput = String(this.authModal.loginForm.name || "").trim();
+      const password = String(this.authModal.loginForm.password || "");
+
+      if (!nameInput) {
+        this.showToast("Masukkan nama atau email mahasiswa!", "error");
+        return;
+      }
+
+      const accounts = loadStudentAccounts();
+      const qLower = nameInput.toLowerCase();
+      const matched = accounts.find(
+        (acc) =>
+          String(acc.name || "").toLowerCase() === qLower ||
+          String(acc.email || "").toLowerCase() === qLower
+      );
+
+      if (matched && matched.password && password !== matched.password) {
+        this.showToast("Password tidak sesuai!", "error");
+        return;
+      }
+
+      const sessionUser = matched
+        ? {
+            id: matched.id,
+            name: matched.name,
+            email: matched.email,
+            faculty: matched.faculty || "Polimedia"
+          }
+        : {
+            id: `std-${Date.now()}`,
+            name: nameInput,
+            email: this.isValidEmail(nameInput) ? nameInput : "",
+            faculty: "Polimedia"
+          };
+
+      this.studentUser = sessionUser;
+      saveActiveStudentSession(sessionUser);
+
+      if (!this.bookingForm.name) this.bookingForm.name = sessionUser.name;
+      if (!this.bookingForm.contact && sessionUser.email) {
+        this.bookingForm.contact = sessionUser.email;
+      }
+      if (!this.bookingForm.faculty && sessionUser.faculty) {
+        this.bookingForm.faculty = sessionUser.faculty;
+      }
+
+      this.authModal.loginForm.password = "";
+      this.authModal.isOpen = false;
+      this.showToast(`Selamat datang, ${sessionUser.name}!`);
+      this.refreshIcons();
+    },
+
+    logoutStudent() {
+      this.studentUser = null;
+      saveActiveStudentSession(null);
+      this.showToast("Kamu sudah keluar dari akun mahasiswa.");
+      this.refreshIcons();
+    },
+
     openCounselorAuthModal(mode = "login") {
       this.counselorAuthModal.mode = mode === "register" ? "register" : "login";
       if (this.counselorUser && !this.counselorAuthModal.loginForm.identifier) {
@@ -990,319 +1135,73 @@ function appData() {
       this.counselorStatus = "Online";
       this.counselorAuthModal.loginForm.password = "";
       this.counselorAuthModal.isOpen = false;
-      this.showToast(
-        `Selamat datang, ${this.counselorUser.name}! Mode Konselor aktif.`
-      );
+      this.showToast(`Masuk sebagai konselor: ${this.counselorUser.name}`);
       this.refreshIcons();
     },
 
     logoutCounselor() {
       this.counselorUser = null;
       saveActiveCounselorSession(null);
-      if (this.currentRole === "counselor") {
-        this.currentRole = "student";
-      }
-      this.showToast("Kamu telah keluar dari akun konselor.");
+      this.currentRole = "student";
+      this.showToast("Keluar dari akun konselor.");
       this.refreshIcons();
     },
 
-    toggleRoleModal() {
-      if (this.currentRole === "counselor") {
-        this.currentRole = "student";
-        this.showToast("Beralih ke Mode Mahasiswa");
-        this.refreshIcons();
-        return;
-      }
-
-      if (!this.counselorUser) {
-        this.openCounselorAuthModal("login");
-        return;
-      }
-
-      this.currentRole = "counselor";
-      this.showToast("Beralih ke Mode Konselor");
-      this.refreshIcons();
-    },
-
-    openAuthModal(mode = "login") {
-      this.authModal.mode = mode === "register" ? "register" : "login";
-      this.authModal.isOpen = true;
-      this.refreshIcons();
-    },
-
-    closeAuthModal() {
-      this.authModal.isOpen = false;
-    },
-
-    loginStudent() {
-      const nameInput = (this.authModal.loginForm.name || "").trim();
-      const passwordInput = String(this.authModal.loginForm.password || "");
-
-      if (!nameInput) {
-        this.showToast("Masukkan nama kamu terlebih dahulu!", "error");
-        return;
-      }
-
-      const accounts = loadStudentAccounts();
-      const inputLower = nameInput.toLowerCase();
-
-      const matched = accounts.find(
-        (acc) =>
-          String(acc.name || "").toLowerCase() === inputLower ||
-          String(acc.email || "").toLowerCase() === inputLower
-      );
-
-      if (!matched) {
-        this.showToast(
-          "Akun mahasiswa belum terdaftar! Silakan daftar dulu di tab Daftar Akun.",
-          "error"
-        );
-        return;
-      }
-
-      if (matched.password && passwordInput !== matched.password) {
-        this.showToast("Password tidak sesuai!", "error");
-        return;
-      }
-
-      const activeStudent = {
-        id: matched.id || `std-${Date.now()}`,
-        name: matched.name,
-        email: matched.email || "",
-        faculty: matched.faculty || ""
-      };
-
-      this.studentUser = activeStudent;
-      saveActiveStudentSession(activeStudent);
-
-      if (activeStudent.name) {
-        this.bookingForm.name = activeStudent.name;
-      }
-      if (activeStudent.email && !this.bookingForm.contact) {
-        this.bookingForm.contact = activeStudent.email;
-      }
-      if (activeStudent.faculty) {
-        this.bookingForm.faculty = activeStudent.faculty;
-      }
-
-      this.authModal.loginForm.password = "";
-      this.authModal.isOpen = false;
-      this.showToast(`Selamat datang, ${activeStudent.name}!`);
-      this.refreshIcons();
-      this.scrollChatToBottom();
-    },
-
-    registerStudent() {
-      const name = (this.authModal.registerForm.name || "").trim();
-      const email = (this.authModal.registerForm.email || "").trim();
-      const faculty = (this.authModal.registerForm.faculty || "").trim();
-      const password = String(this.authModal.registerForm.password || "");
-
-      if (!name) {
-        this.showToast("Nama lengkap / panggilan wajib diisi!", "error");
-        return;
-      }
-
-      if (email && !this.isValidEmail(email)) {
-        this.showToast("Format email tidak valid!", "error");
-        return;
-      }
-
-      if (!password || password.length < 4) {
-        this.showToast("Buat password minimal 4 karakter!", "error");
-        return;
-      }
-
-      const accounts = loadStudentAccounts();
-      const nameLower = name.toLowerCase();
-      const emailLower = email.toLowerCase();
-
-      const duplicate = accounts.find(
-        (acc) =>
-          String(acc.name || "").toLowerCase() === nameLower ||
-          (emailLower && String(acc.email || "").toLowerCase() === emailLower)
-      );
-
-      if (duplicate) {
-        this.showToast(
-          "Nama atau email sudah terdaftar! Silakan masuk di tab Masuk.",
-          "error"
-        );
-        this.authModal.loginForm.name = email || name;
-        this.authModal.loginForm.password = "";
-        this.authModal.mode = "login";
-        this.refreshIcons();
-        return;
-      }
-
-      const newAccount = {
-        id: `std-${Date.now()}`,
-        name,
-        email,
-        faculty,
-        password
-      };
-
-      accounts.unshift(newAccount);
-      saveStudentAccounts(accounts);
-
-      const activeStudent = {
-        id: newAccount.id,
-        name: newAccount.name,
-        email: newAccount.email,
-        faculty: newAccount.faculty
-      };
-
-      this.studentUser = activeStudent;
-      saveActiveStudentSession(activeStudent);
-
-      this.bookingForm.name = name;
-      if (email) {
-        this.bookingForm.contact = email;
-      }
-      if (faculty) {
-        this.bookingForm.faculty = faculty;
-      }
-
-      this.authModal.registerForm = {
-        name: "",
-        email: "",
-        faculty: "",
-        password: ""
-      };
-      this.authModal.isOpen = false;
-      this.showToast(`Akun ${name} berhasil dibuat & masuk!`);
-      this.refreshIcons();
-      this.scrollChatToBottom();
-    },
-
-    logoutStudent() {
-      if (this.isListening && this._recognition) {
-        try {
-          this._recognition.stop();
-        } catch (_) {}
-      }
-      this.studentUser = null;
-      saveActiveStudentSession(null);
-      this.showToast("Kamu telah keluar dari akun mahasiswa.");
-      this.refreshIcons();
-    },
-
-    toggleVoiceInput() {
-      if (!this.ensureStudentLoggedIn("curhat suara")) {
-        return;
-      }
-
-      if (this.isListening) {
-        if (this._recognition) {
-          try {
-            this._recognition.stop();
-          } catch (_) {}
+    switchRole(role) {
+      if (role === "counselor") {
+        if (!this.counselorUser) {
+          this.openCounselorAuthModal("login");
+          return;
         }
-        this.isListening = false;
-        this.refreshIcons();
-        return;
+        this.currentRole = "counselor";
+        this.showToast(`Mode Konselor aktif (${this.counselorUser.name})`);
+      } else {
+        this.currentRole = "student";
+        this.showToast("Mode Mahasiswa aktif");
       }
-
-      const SpeechRecognitionCtor =
-        typeof window !== "undefined"
-          ? window.SpeechRecognition || window.webkitSpeechRecognition
-          : null;
-
-      if (!SpeechRecognitionCtor) {
-        this.showToast(
-          "Browser ini belum mendukung fitur mikrofon suara. Ketik pesanmu ya.",
-          "error"
-        );
-        return;
-      }
-
-      try {
-        const recognition = new SpeechRecognitionCtor();
-        recognition.lang = "id-ID";
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-
-        recognition.onstart = () => {
-          this.isListening = true;
-          this.showToast("Mikrofon aktif, silakan mulai curhat...");
-          this.refreshIcons();
-        };
-
-        recognition.onresult = (event) => {
-          const transcript =
-            event?.results?.[0]?.[0]?.transcript ? String(event.results[0][0].transcript).trim() : "";
-          if (transcript) {
-            this.userInput = this.userInput
-              ? `${this.userInput.trim()} ${transcript}`.trim()
-              : transcript;
-          }
-        };
-
-        recognition.onerror = () => {
-          this.isListening = false;
-          this.refreshIcons();
-          this.showToast("Gagal menangkap suara. Coba lagi atau ketik pesan.", "error");
-        };
-
-        recognition.onend = () => {
-          this.isListening = false;
-          this.refreshIcons();
-        };
-
-        this._recognition = recognition;
-        recognition.start();
-      } catch (_) {
-        this.isListening = false;
-        this.refreshIcons();
-        this.showToast("Tidak bisa mengaktifkan mikrofon.", "error");
-      }
+      this.refreshIcons();
     },
 
-    async sendQuickPrompt(promptText) {
-      if (!this.ensureStudentLoggedIn("chat AI")) {
-        return;
-      }
-      const clean = String(promptText || "").trim();
-      if (!clean || this.isAiThinking) return;
-      this.userInput = clean;
-      await this.sendChatMessage();
+    clearChat() {
+      this.chatMessages = [
+        {
+          role: "model",
+          text: "Obrolan direset. Mau mulai cerita dari mana nih hari ini?"
+        }
+      ];
+      this.refreshIcons();
+      this.scrollChatToBottom();
     },
 
-    async sendChatMessage() {
-      if (!this.ensureStudentLoggedIn("chat AI")) {
-        return;
+    async sendMessage(customPrompt = "") {
+      if (this.isAiThinking) return;
+
+      const textToSend = String(customPrompt || this.userInput || "").trim();
+      if (!textToSend) return;
+
+      if (!customPrompt) {
+        this.userInput = "";
       }
-
-      const text = String(this.userInput || "").trim();
-      if (!text || this.isAiThinking) return;
-
-      const composedText = this.selectedMood
-        ? `[Mood: ${this.selectedMood}] ${text}`
-        : text;
 
       this.chatMessages.push({
         role: "user",
-        text: composedText
+        text: textToSend
       });
-      this.userInput = "";
+
       this.isAiThinking = true;
       this.refreshIcons();
       this.scrollChatToBottom();
 
       try {
         const reply = await fetchGeminiResponse(this.chatMessages);
-        const cleanedReply = sanitizePlainChatText(reply);
         this.chatMessages.push({
           role: "model",
-          text:
-            cleanedReply ||
-            buildLocalCurhatFallback(text, this.chatMessages)
+          text: sanitizePlainChatText(reply)
         });
       } catch (_) {
         this.chatMessages.push({
           role: "model",
-          text: buildLocalCurhatFallback(text, this.chatMessages)
+          text: buildLocalCurhatFallback(textToSend, this.chatMessages)
         });
       } finally {
         this.isAiThinking = false;
@@ -1311,243 +1210,173 @@ function appData() {
       }
     },
 
-    clearChat() {
-      if (!this.ensureStudentLoggedIn("clear chat")) {
+    toggleVoiceInput() {
+      if (!this.speechSupported) {
+        this.showToast("Browser kamu belum mendukung input suara.", "error");
         return;
       }
-      this.chatMessages = [initialWelcome];
-      this.copiedMessageIndex = null;
-      this.showToast("Riwayat chat dibersihkan.");
-      this.refreshIcons();
-      this.scrollChatToBottom();
+
+      if (this.isListening && this._recognition) {
+        try {
+          this._recognition.stop();
+        } catch (_) {}
+        this.isListening = false;
+        this.refreshIcons();
+        return;
+      }
+
+      const SpeechRec =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+      const rec = new SpeechRec();
+      rec.lang = "id-ID";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = () => {
+        this.isListening = true;
+        this.refreshIcons();
+      };
+
+      rec.onresult = (event) => {
+        const transcript =
+          event.results?.[0]?.[0]?.transcript ? String(event.results[0][0].transcript).trim() : "";
+        if (transcript) {
+          this.userInput = this.userInput
+            ? `${this.userInput.trim()} ${transcript}`
+            : transcript;
+        }
+      };
+
+      rec.onerror = () => {
+        this.showToast("Gagal menangkap suara. Coba lagi ya.", "error");
+      };
+
+      rec.onend = () => {
+        this.isListening = false;
+        this.refreshIcons();
+      };
+
+      this._recognition = rec;
+      try {
+        rec.start();
+      } catch (_) {
+        this.isListening = false;
+        this.refreshIcons();
+      }
     },
 
-    async dispatchBookingWebhook(payload = {}) {
+    async notifyWebhook(eventType, payload) {
       const cfg =
         typeof window !== "undefined" && window.CONFIG && typeof window.CONFIG === "object"
           ? window.CONFIG
-          : typeof CONFIG !== "undefined" && typeof CONFIG === "object"
-            ? CONFIG
-            : {};
-
-      const endpoint = resolveWebhookEndpoint({
-        BOOKING_ENDPOINT: cfg.BOOKING_ENDPOINT,
-        N8N_WEBHOOK_URL: cfg.N8N_WEBHOOK_URL,
-        WEBHOOK_URL: cfg.WEBHOOK_URL,
-        AI_CHAT_ENDPOINT: cfg.AI_CHAT_ENDPOINT
-      });
-
-      if (!endpoint) {
-        return { delivered: false, reason: "no_endpoint" };
-      }
+          : {};
+      const endpoint = resolveWebhookEndpoint(cfg);
+      if (!endpoint) return;
 
       try {
-        const res = await fetch(endpoint, {
+        await fetch(endpoint, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event: eventType, ...payload })
         });
-
-        const rawBody = await res.text().catch(() => "");
-        let parsed = null;
-        if (rawBody) {
-          try {
-            parsed = JSON.parse(rawBody);
-          } catch (_) {
-            parsed = rawBody;
-          }
-        }
-
-        return {
-          delivered: res.ok,
-          status: res.status,
-          data: parsed
-        };
-      } catch (err) {
-        console.warn("Booking webhook dispatch warning:", err);
-        return { delivered: false, error: err };
-      }
+      } catch (_) {}
     },
 
     async submitBooking() {
       if (this.isSubmittingBooking) return;
 
-      const name = String(this.bookingForm.name || "").trim();
+      const name = String(
+        this.bookingForm.name || this.studentUser?.name || ""
+      ).trim();
+      const contact = String(
+        this.bookingForm.contact || this.studentUser?.email || ""
+      ).trim();
+      const faculty = String(
+        this.bookingForm.faculty || this.studentUser?.faculty || "Polimedia"
+      ).trim();
+      const mode = this.bookingForm.mode === "Online" ? "Online" : "Offline";
+      const date = String(this.bookingForm.date || "").trim();
+      const time = String(this.bookingForm.time || "").trim();
       const topic = String(this.bookingForm.topic || "").trim();
 
-      if (!name || !topic) {
-        this.showToast("Nama/panggilan dan topik/catatan wajib diisi!", "error");
+      if (!name) {
+        this.showToast("Nama mahasiswa wajib diisi!", "error");
+        return;
+      }
+      if (!contact) {
+        this.showToast("Kontak / email wajib diisi!", "error");
+        return;
+      }
+      if (!date || !time) {
+        this.showToast("Tanggal dan jam sesi wajib dipilih!", "error");
+        return;
+      }
+      if (!topic) {
+        this.showToast("Topik / catatan singkat wajib diisi!", "error");
         return;
       }
 
       this.isSubmittingBooking = true;
       this.refreshIcons();
 
-      const mode =
-        String(this.bookingForm.mode || "Offline").toLowerCase() === "online"
-          ? "Online"
-          : "Offline";
-      const contact = String(this.bookingForm.contact || "").trim();
-      const faculty = String(this.bookingForm.faculty || "").trim();
-      const date = String(this.bookingForm.date || "").trim();
-      const time = String(this.bookingForm.time || "").trim();
-      const location =
-        String(this.bookingForm.location || "").trim() ||
-        (mode === "Online" ? "Online (Google Meet)" : "Ruang Konseling");
-      const schedule =
-        [date, time ? `(${time})` : ""].filter(Boolean).join(" ") || "Menyesuaikan";
-
-      const emailMatch = contact.match(
-        /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/
-      );
-      const targetEmail = emailMatch ? emailMatch[0].toLowerCase() : "";
-      const bookingId = `CD-${Date.now().toString().slice(-6)}`;
-
-      const newBooking = normalizeBookingRecord({
-        id: bookingId,
-        bookingId,
+      const newRecord = normalizeBookingRecord({
+        bookingId: `CD-${Date.now().toString().slice(-6)}`,
         name,
-        contact: contact || "-",
-        targetEmail,
-        email: targetEmail,
-        faculty: faculty || "-",
+        contact,
+        faculty,
         mode,
-        platform: mode === "Online" ? "Google Meet" : "",
-        location,
-        meetingLink: "",
+        platform: mode === "Online" ? this.bookingForm.platform || "Google Meet" : "",
+        location:
+          mode === "Online"
+            ? "Online (Google Meet)"
+            : this.bookingForm.location || "Ruang Konseling",
         date,
         time,
-        schedule,
         topic,
-        note: topic,
-        catatan: topic,
         status: "Pending",
         createdAt: new Date().toISOString()
       });
 
-      this.bookings.unshift(newBooking);
+      this.bookings = [newRecord, ...this.bookings];
       saveBookingsToStorage(this.bookings);
 
-      await this.dispatchBookingWebhook({
-        action: "booking_created",
-        source: "curhatdeck",
-        campus: "Polimedia",
-        booking: newBooking,
-        bookingId: newBooking.bookingId,
-        name: newBooking.name,
-        contact: newBooking.contact,
-        targetEmail: newBooking.targetEmail,
-        email: newBooking.email,
-        faculty: newBooking.faculty,
-        mode: newBooking.mode,
-        platform: newBooking.platform,
-        location: newBooking.location,
-        date: newBooking.date,
-        time: newBooking.time,
-        schedule: newBooking.schedule,
-        topic: newBooking.topic,
-        status: newBooking.status
-      });
+      await this.notifyWebhook("booking_created", newRecord);
 
-      this.bookingForm.topic = "";
       this.bookingForm.date = "";
       this.bookingForm.time = "";
-      if (!this.studentUser) {
-        this.bookingForm.name = "";
-        this.bookingForm.contact = "";
-        this.bookingForm.faculty = "";
-      }
-      this.bookingForm.location = "";
-
+      this.bookingForm.topic = "";
       this.isSubmittingBooking = false;
-      this.showToast(`Pengajuan sesi ${bookingId} terkirim (Status: Pending).`);
+      this.showToast(`Booking ${newRecord.bookingId} terkirim!`);
       this.refreshIcons();
     },
 
-    async approveBooking(booking, meetingLink = "", extra = {}) {
-      const cleanLink = String(meetingLink || "").trim();
-      await this.updateBookingStatus(booking, "Disetujui", {
-        ...extra,
-        meetingLink: cleanLink
-      });
-    },
+    async updateBookingStatus(bookingId, nextStatus) {
+      const idStr = String(bookingId || "").trim();
+      let updatedItem = null;
 
-    async updateBookingStatus(booking, nextStatus, extra = {}) {
-      if (!booking) return;
-      const targetId = String(booking.bookingId || booking.id || "");
-      const cleanStatus = String(nextStatus || booking.status || "Pending").trim();
-      const nextMeetLink =
-        extra.meetingLink !== undefined
-          ? String(extra.meetingLink || "").trim()
-          : String(booking.meetingLink || "").trim();
-      const nextRejectReason =
-        extra.rejectReason !== undefined
-          ? String(extra.rejectReason || "").trim()
-          : String(booking.rejectReason || "").trim();
-
-      let updatedRecord = null;
-
-      this.bookings = (Array.isArray(this.bookings) ? this.bookings : []).map(
-        (item) => {
-          const itemId = String(item.bookingId || item.id || "");
-          if (itemId !== targetId) return item;
-          updatedRecord = normalizeBookingRecord({
-            ...item,
-            status: cleanStatus,
-            meetingLink: nextMeetLink,
-            rejectReason: nextRejectReason,
-            updatedAt: new Date().toISOString()
-          });
-          return updatedRecord;
+      this.bookings = this.bookings.map((b) => {
+        if ((b.bookingId || b.id) === idStr) {
+          updatedItem = normalizeBookingRecord({ ...b, status: nextStatus });
+          return updatedItem;
         }
-      );
+        return b;
+      });
 
       saveBookingsToStorage(this.bookings);
-
-      if (updatedRecord) {
-        await this.dispatchBookingWebhook({
-          action:
-            cleanStatus === "Disetujui"
-              ? "booking_approved"
-              : "booking_status_updated",
-          source: "curhatdeck",
-          campus: "Polimedia",
-          booking: updatedRecord,
-          bookingId: updatedRecord.bookingId,
-          name: updatedRecord.name,
-          contact: updatedRecord.contact,
-          targetEmail: updatedRecord.targetEmail,
-          email: updatedRecord.email,
-          faculty: updatedRecord.faculty,
-          mode: updatedRecord.mode,
-          platform: updatedRecord.platform,
-          location: updatedRecord.location,
-          meetingLink: updatedRecord.meetingLink,
-          date: updatedRecord.date,
-          time: updatedRecord.time,
-          schedule: updatedRecord.schedule,
-          topic: updatedRecord.topic,
-          status: updatedRecord.status,
-          rejectReason: updatedRecord.rejectReason
-        });
+      if (updatedItem) {
+        await this.notifyWebhook("booking_status_updated", updatedItem);
+        this.showToast(`Status ${idStr} diubah menjadi ${nextStatus}.`);
       }
-
-      this.showToast(
-        `Status ${targetId || "booking"} diubah menjadi "${cleanStatus}".`
-      );
       this.refreshIcons();
     },
 
-    deleteBooking(booking) {
-      if (!booking) return;
-      const targetId = String(booking.bookingId || booking.id || "");
-      this.bookings = (Array.isArray(this.bookings) ? this.bookings : []).filter(
-        (item) => String(item.bookingId || item.id || "") !== targetId
+    deleteBooking(bookingId) {
+      const idStr = String(bookingId || "").trim();
+      this.bookings = this.bookings.filter(
+        (b) => (b.bookingId || b.id) !== idStr
       );
       saveBookingsToStorage(this.bookings);
-      this.showToast(`Booking ${targetId} dihapus.`);
+      this.showToast(`Jadwal ${idStr} dihapus.`);
       this.refreshIcons();
     }
   };
