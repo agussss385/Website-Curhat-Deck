@@ -1,10 +1,10 @@
 // Configuration File
-window.CONFIG = {
+const RAW_CONFIG = {
   // Gemini API langsung (tanpa n8n untuk chat AI)
-  GEMINI_API_KEY: "",
+  GEMINI_API_KEY: "AQ.Ab8RN6LWcd4wq8sE5j3GpuphXJ_sqb4G3qeCRSVFqOYswVifFA",
   GEMINI_MODEL: "gemini-3-flash-preview",
 
-  // Opsional: biarkan kosong ("") jika tidak memakai webhook n8n untuk booking
+  // Endpoint webhook n8n untuk notifikasi booking & email via Cloudflare Tunnel
   BOOKING_ENDPOINT: "https://yesterday-lifestyle-pour-onto.trycloudflare.com/webhook/curhatdeck-router",
   BOOKING_WEBHOOK_URL: "https://yesterday-lifestyle-pour-onto.trycloudflare.com/webhook/curhatdeck-router",
   N8N_WEBHOOK_URL: "https://yesterday-lifestyle-pour-onto.trycloudflare.com/webhook/curhatdeck-router",
@@ -20,4 +20,32 @@ Cara ngobrol kamu:
 4. Dengarkan cerita mahasiswa tanpa menghakimi (no judgment) dan pahami dinamika Polimedia: tugas, praktikum, proyek/karya, revisi, deadline, tugas akhir, burnout/creative block, magang/portofolio, pergaulan kampus, dan permasalahan mahasiswa pada umumnya.
 5. Kalau ditanya soal mata kuliah per jurusan/prodi di Polimedia, jawab santai sesuai gambaran jurusan/prodi di Polimedia (multimedia/TRM, desain/grafika/penerbitan/pengemasan, produksi media/film/TV/radio/animasi, serta bisnis/pemasaran/event kreatif) dan ingatkan secara natural bahwa detail kurikulum/matkul per semester tiap angkatan paling pas dicek ke pedoman akademik atau dosen wali.
 6. Jawab ringkas, nyambung sama konteks obrolan, dan tidak bertele-tele. Jika ada tanda krisis berat atau menyakiti diri sendiri, sarankan dengan lembut untuk memakai tombol SOS atau booking sesi 1-on-1 dengan konselor.`
+};
+
+// Bersihkan whitespace tak sengaja pada key, model, dan URL endpoint
+const cleanApiKey = String(RAW_CONFIG.GEMINI_API_KEY || "")
+  .replace(/[\r\n\t\s]+/g, "")
+  .trim();
+
+const cleanModel =
+  String(RAW_CONFIG.GEMINI_MODEL || "gemini-3-flash-preview")
+    .replace(/^models\//i, "")
+    .trim() || "gemini-3-flash-preview";
+
+const cleanBookingUrl = String(
+  RAW_CONFIG.BOOKING_ENDPOINT ||
+    RAW_CONFIG.BOOKING_WEBHOOK_URL ||
+    RAW_CONFIG.N8N_WEBHOOK_URL ||
+    ""
+)
+  .replace(/\s+/g, "")
+  .trim();
+
+window.CONFIG = {
+  ...RAW_CONFIG,
+  GEMINI_API_KEY: cleanApiKey,
+  GEMINI_MODEL: cleanModel,
+  BOOKING_ENDPOINT: cleanBookingUrl,
+  BOOKING_WEBHOOK_URL: cleanBookingUrl,
+  N8N_WEBHOOK_URL: cleanBookingUrl
 };
