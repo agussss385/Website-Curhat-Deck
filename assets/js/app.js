@@ -1,4 +1,4 @@
-// Helper AI Chat CurhatBuddy (webhook n8n + fallback santai anak Polimedia)
+// Helper AI Chat CurhatBuddy (Direct Gemini API + fallback santai anak Polimedia)
 function sanitizePlainChatText(text = "") {
   let clean = String(text || "");
 
@@ -152,6 +152,8 @@ function extractGeminiReplyText(payload) {
   if (!item || typeof item !== "object") return "";
 
   const candidates = [
+    item.candidates?.[0]?.content?.parts?.[0]?.text,
+    item.content?.parts?.[0]?.text,
     item.reply,
     item.text,
     item.output,
@@ -166,9 +168,7 @@ function extractGeminiReplyText(payload) {
     item.json?.reply,
     item.json?.text,
     item.json?.output,
-    item.content?.parts?.[0]?.text,
     item.message?.content,
-    item.candidates?.[0]?.content?.parts?.[0]?.text,
     item.choices?.[0]?.message?.content
   ];
 
@@ -180,15 +180,15 @@ function extractGeminiReplyText(payload) {
   return "";
 }
 
-const DEFAULT_WEBHOOK_URL = "https://playstation-heated-funeral-spice.trycloudflare.com/webhook/curhatdeck-router";
+const DEFAULT_BOOKING_WEBHOOK_URL = "";
 
 function resolveWebhookEndpoint(cfg = {}) {
   const rawEndpoint = String(
-    cfg.AI_CHAT_ENDPOINT ||
+    cfg.BOOKING_ENDPOINT ||
       cfg.N8N_WEBHOOK_URL ||
       cfg.WEBHOOK_URL ||
-      cfg.BOOKING_ENDPOINT ||
-      DEFAULT_WEBHOOK_URL ||
+      cfg.AI_CHAT_ENDPOINT ||
+      DEFAULT_BOOKING_WEBHOOK_URL ||
       ""
   )
     .replace(/\s+/g, "")
@@ -214,7 +214,8 @@ async function fetchGeminiResponse(chatMessages = []) {
         ? CONFIG
         : {};
 
-  const endpoint = resolveWebhookEndpoint(cfg);
+  const apiKey = String(cfg.GEMINI_API_KEY || "").trim();
+  const model = String(cfg.GEMINI_MODEL || "gemini-2.5-flash").trim();
 
   const defaultPolimediaSystemInstruction = `Kamu adalah CurhatBuddy di platform CurhatDeck, teman ngobrol santai untuk mahasiswa Polimedia (Politeknik Negeri Media Kreatif).
 
@@ -238,64 +239,61 @@ Cara ngobrol kamu:
       text: m.text.trim()
     }));
 
-  const recentMessages = cleanMessages.slice(-6);
-
   const lastUserText =
     [...cleanMessages].reverse().find((m) => m.role === "user")?.text ||
     cleanMessages[cleanMessages.length - 1]?.text ||
     "";
 
-  if (!endpoint) {
+  if (!apiKey) {
     return buildLocalCurhatFallback(lastUserText, cleanMessages);
   }
+
+  const contents = cleanMessages.slice(-6).map((m) => ({
+    role: m.role === "user" ? "user" : "model",
+    parts: [{ text: m.text }]
+  }));
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 12000);
 
   try {
-    const response = await fetch(endpoint, {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      model
+    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       signal: controller.signal,
       body: JSON.stringify({
-        action: "ai_chat",
-        source: "curhatdeck",
-        campus: "Polimedia",
-        systemInstruction,
-        messages: recentMessages,
-        history: recentMessages,
-        lastMessage: lastUserText,
-        message: lastUserText,
-        prompt: lastUserText
+        system_instruction: {
+          parts: [{ text: systemInstruction }]
+        },
+        contents,
+        generationConfig: {
+          maxOutputTokens: 350,
+          temperature: 0.8
+        }
       })
     });
 
     const rawText = await response.text().catch(() => "");
 
     if (!response.ok) {
-      throw new Error(`Webhook HTTP ${response.status}: ${rawText.slice(0, 120)}`);
+      throw new Error(`Gemini HTTP ${response.status}: ${rawText.slice(0, 120)}`);
     }
 
-    if (rawText) {
-      try {
-        const parsed = JSON.parse(rawText);
-        const extracted = extractGeminiReplyText(parsed);
-        if (extracted) {
-          return extracted;
-        }
-      } catch (_) {
-        const plain = extractGeminiReplyText(rawText);
-        if (plain) {
-          return plain;
-        }
-      }
+    const parsed = rawText ? JSON.parse(rawText) : {};
+    const extracted = extractGeminiReplyText(parsed);
+    if (extracted) {
+      return sanitizePlainChatText(extracted);
     }
 
-    throw new Error("Respons webhook kosong atau field reply tidak ditemukan.");
+    throw new Error("Respons Gemini kosong atau teks tidak ditemukan.");
   } catch (err) {
-    console.warn("AI chat fallback triggered:", err);
+    console.warn("Direct Gemini fallback triggered:", err);
     return buildLocalCurhatFallback(lastUserText, cleanMessages);
   } finally {
     clearTimeout(timeoutId);
