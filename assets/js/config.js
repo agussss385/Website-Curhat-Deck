@@ -1,7 +1,7 @@
 // Configuration File
 const RAW_CONFIG = {
-  // Gemini API langsung (tanpa n8n untuk chat AI)
-  GEMINI_API_KEY: "",
+  // Gemini API langsung (diisi otomatis saat build Vercel dari Environment Variable)
+  GEMINI_API_KEY: "__VERCEL_GEMINI_API_KEY__",
   GEMINI_MODEL: "gemini-3-flash-preview",
 
   // Endpoint webhook n8n untuk notifikasi booking & email via Cloudflare Tunnel
@@ -22,8 +22,12 @@ Cara ngobrol kamu:
 6. Jawab ringkas, nyambung sama konteks obrolan, dan tidak bertele-tele. Jika ada tanda krisis berat atau menyakiti diri sendiri, sarankan dengan lembut untuk memakai tombol SOS atau booking sesi 1-on-1 dengan konselor.`
 };
 
-// Bersihkan whitespace tak sengaja pada key, model, dan URL endpoint
-const cleanApiKey = String(RAW_CONFIG.GEMINI_API_KEY || "")
+// Bersihkan placeholder jika belum diganti saat build serta rapikan whitespace
+const rawKey = String(RAW_CONFIG.GEMINI_API_KEY || "");
+const normalizedKeyInput =
+  rawKey === "__VERCEL_GEMINI_API_KEY__" ? "" : rawKey;
+
+const cleanApiKey = normalizedKeyInput
   .replace(/[\r\n\t\s]+/g, "")
   .trim();
 
