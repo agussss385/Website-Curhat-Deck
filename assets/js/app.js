@@ -159,7 +159,7 @@ function extractGeminiReplyText(payload) {
   return "";
 }
 
-const DEFAULT_WEBHOOK_URL = "https://lean-fusion-syndicate-duke.trycloudflare.com/webhook/curhatdeck-router";
+const DEFAULT_WEBHOOK_URL = "https://playstation-heated-funeral-spice.trycloudflare.com/webhook/curhatdeck-router";
 
 function resolveWebhookEndpoint(cfg = {}) {
   const rawEndpoint = String(
