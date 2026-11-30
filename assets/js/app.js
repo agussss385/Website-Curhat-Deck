@@ -179,7 +179,11 @@ function extractGeminiReplyText(payload) {
     item.json?.text,
     item.json?.output,
     item.message?.content,
-    item.choices?.[0]?.message?.content
+    item.message?.reasoning,
+    item.message?.reasoning_content,
+    item.choices?.[0]?.message?.content,
+    item.choices?.[0]?.message?.reasoning,
+    item.choices?.[0]?.message?.reasoning_content
   ];
 
   for (const val of candidates) {
