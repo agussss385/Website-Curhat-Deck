@@ -1021,6 +1021,16 @@ function appData() {
       this.refreshIcons();
     },
 
+    toggleRoleModal() {
+      if (this.counselorUser) {
+        this.switchRole(
+          this.currentRole === "counselor" ? "student" : "counselor"
+        );
+        return;
+      }
+      this.openCounselorAuthModal("login");
+    },
+
     registerCounselor() {
       const name = (this.counselorAuthModal.registerForm.name || "").trim();
       const email = (this.counselorAuthModal.registerForm.email || "")
