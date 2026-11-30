@@ -1173,6 +1173,10 @@ function appData() {
       this.scrollChatToBottom();
     },
 
+    async sendChatMessage(customPrompt = "") {
+      return this.sendMessage(customPrompt);
+    },
+
     async sendMessage(customPrompt = "") {
       if (this.isAiThinking) return;
 
@@ -1239,7 +1243,9 @@ function appData() {
 
       rec.onresult = (event) => {
         const transcript =
-          event.results?.[0]?.[0]?.transcript ? String(event.results[0][0].transcript).trim() : "";
+          event.results?.[0]?.[0]?.transcript
+            ? String(event.results[0][0].transcript).trim()
+            : "";
         if (transcript) {
           this.userInput = this.userInput
             ? `${this.userInput.trim()} ${transcript}`
