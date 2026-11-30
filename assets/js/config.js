@@ -1,7 +1,7 @@
 // Configuration File
 const RAW_CONFIG = {
   // Gemini API langsung (tanpa n8n untuk chat AI)
-  GEMINI_API_KEY: "AQ.Ab8RN6JDzYRzl7UBmwg0o-yuzY2tqp4uv-SiRuGpnPLqN81C4Q",
+  GEMINI_API_KEY: "AQ.Ab8RN6LoL4jjwtl_KrNXdqzTmoRH6Pj5RXdIxIR7slJNM4-iCA",
   GEMINI_MODEL: "gemini-3-flash-preview",
 
   // Endpoint webhook n8n untuk notifikasi booking & email via Cloudflare Tunnel
