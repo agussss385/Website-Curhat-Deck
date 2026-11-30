@@ -219,11 +219,20 @@ function resolveWebhookEndpoint(cfg = {}) {
 
 async function fetchOpenRouterResponse(chatMessages = [], cfg = {}, systemInstruction = "") {
   const apiKey = String(cfg.OPENROUTER_API_KEY || "").trim();
-  const model = String(
-    cfg.OPENROUTER_MODEL || "nousresearch/hermes-3-llama-3.1-70b"
-  ).trim();
-
   if (!apiKey) return "";
+
+  const primaryModel = String(cfg.OPENROUTER_MODEL || "").trim();
+  const listFromCfg = Array.isArray(cfg.OPENROUTER_MODELS)
+    ? cfg.OPENROUTER_MODELS
+    : [];
+
+  const candidateModels = Array.from(
+    new Set(
+      [primaryModel, ...listFromCfg, "openrouter/free"]
+        .map((m) => String(m || "").trim())
+        .filter(Boolean)
+    )
+  );
 
   const cleanMessages = (Array.isArray(chatMessages) ? chatMessages : [])
     .filter((m) => m && typeof m.text === "string" && m.text.trim() !== "")
@@ -238,44 +247,56 @@ async function fetchOpenRouterResponse(chatMessages = [], cfg = {}, systemInstru
     ...cleanMessages
   ];
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  let lastError = null;
 
-  try {
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-        "HTTP-Referer":
-          typeof window !== "undefined" && window.location?.origin
-            ? window.location.origin
-            : "https://curhatdeck.vercel.app",
-        "X-Title": "CurhatDeck"
-      },
-      signal: controller.signal,
-      body: JSON.stringify({
-        model,
-        messages,
-        max_tokens: 600,
-        temperature: 0.8
-      })
-    });
+  for (const model of candidateModels) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-    const rawText = await response.text().catch(() => "");
-    if (!response.ok) {
-      throw new Error(`OpenRouter HTTP ${response.status}: ${rawText.slice(0, 140)}`);
+    try {
+      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+          "HTTP-Referer":
+            typeof window !== "undefined" && window.location?.origin
+              ? window.location.origin
+              : "https://curhatdeck.vercel.app",
+          "X-Title": "CurhatDeck"
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          model,
+          messages,
+          max_tokens: 600,
+          temperature: 0.8
+        })
+      });
+
+      const rawText = await response.text().catch(() => "");
+      if (!response.ok) {
+        throw new Error(
+          `OpenRouter HTTP ${response.status} (${model}): ${rawText.slice(0, 140)}`
+        );
+      }
+
+      const parsed = rawText ? JSON.parse(rawText) : {};
+      const extracted = extractGeminiReplyText(parsed);
+      if (!extracted) {
+        throw new Error(`Respons OpenRouter kosong (${model}).`);
+      }
+
+      return sanitizePlainChatText(extracted);
+    } catch (err) {
+      lastError = err;
+      console.warn(`OpenRouter model failed (${model}):`, err);
+    } finally {
+      clearTimeout(timeoutId);
     }
-
-    const parsed = rawText ? JSON.parse(rawText) : {};
-    const extracted = extractGeminiReplyText(parsed);
-    if (!extracted) {
-      throw new Error("Respons OpenRouter kosong.");
-    }
-    return sanitizePlainChatText(extracted);
-  } finally {
-    clearTimeout(timeoutId);
   }
+
+  throw lastError || new Error("Semua model OpenRouter gagal merespons.");
 }
 
 async function fetchGeminiResponse(chatMessages = []) {
