@@ -1,8 +1,8 @@
 // Configuration File
 window.CONFIG = {
-  BOOKING_ENDPOINT: "https://lean-fusion-syndicate-duke.trycloudflare.com  /webhook/curhatdeck-router",
-  BOOKING_WEBHOOK_URL: "https://lean-fusion-syndicate-duke.trycloudflare.com  /webhook/curhatdeck-router"",
-  N8N_WEBHOOK_URL: "https://lean-fusion-syndicate-duke.trycloudflare.com  /webhook/curhatdeck-router"",
+  BOOKING_ENDPOINT: "https://playstation-heated-funeral-spice.trycloudflare.com/webhook/curhatdeck-router",
+  BOOKING_WEBHOOK_URL: "https://playstation-heated-funeral-spice.trycloudflare.com/webhook/curhatdeck-router"",
+  N8N_WEBHOOK_URL: "https://playstation-heated-funeral-spice.trycloudflare.com/webhook/curhatdeck-router"",
   // Opsional: jika punya endpoint khusus chat AI, isi di sini; jika kosong akan memakai N8N_WEBHOOK_URL
   AI_CHAT_ENDPOINT: "",
 
