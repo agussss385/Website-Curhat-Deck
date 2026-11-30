@@ -1,7 +1,7 @@
 // Configuration File
 window.CONFIG = {
   // Gemini API langsung (tanpa n8n untuk chat AI)
-  GEMINI_API_KEY: "AQ.Ab8RN6JaWQ6zENv-WQl9QM2yUzhEe-l4kP6q9UENY48-d9WxPA",
+  GEMINI_API_KEY: "AQ.Ab8RN6LWcd4wq8sE5j3GpuphXJ_sqb4G3qeCRSVFqOYswVifFA",
   GEMINI_MODEL: "gemini-3-flash-preview",
 
   // Opsional: biarkan kosong ("") jika tidak memakai webhook n8n untuk booking
