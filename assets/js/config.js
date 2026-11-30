@@ -2,7 +2,7 @@
 const RAW_CONFIG = {
   // Gemini API langsung (diisi otomatis saat build Vercel dari Environment Variable)
   GEMINI_API_KEY: "__VERCEL_GEMINI_API_KEY__",
-  GEMINI_MODEL: "gemini-2.5-flash",
+  GEMINI_MODEL: "gemini-3-flash-preview",
 
   // Endpoint webhook n8n untuk notifikasi booking & email via Cloudflare Tunnel
   BOOKING_ENDPOINT:
