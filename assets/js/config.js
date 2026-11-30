@@ -7,6 +7,10 @@ const RAW_CONFIG = {
     "openrouter/free"
   ],
 
+  // Opsional: bisa dikosongkan jika AI chat penuh lewat n8n
+  GEMINI_API_KEY: "",
+  GEMINI_MODEL: "gemini-2.5-flash",
+
   // Endpoint webhook n8n via Cloudflare Tunnel (menangani booking/email & chat via node If)
   BOOKING_ENDPOINT:
     "https://convention-regard-associated-albums.trycloudflare.com/webhook/curhatdeck-router",
@@ -66,6 +70,12 @@ const cleanOpenRouterModels = Array.from(
   )
 );
 
+const cleanGeminiKey = sanitizeSecret(RAW_CONFIG.GEMINI_API_KEY);
+const cleanGeminiModel = sanitizeModelId(
+  RAW_CONFIG.GEMINI_MODEL,
+  "gemini-2.5-flash"
+);
+
 const cleanBookingUrl = String(
   RAW_CONFIG.BOOKING_ENDPOINT ||
     RAW_CONFIG.BOOKING_WEBHOOK_URL ||
@@ -86,6 +96,8 @@ window.CONFIG = {
   OPENROUTER_API_KEY: cleanOpenRouterKey,
   OPENROUTER_MODEL: cleanOpenRouterModel,
   OPENROUTER_MODELS: cleanOpenRouterModels,
+  GEMINI_API_KEY: cleanGeminiKey,
+  GEMINI_MODEL: cleanGeminiModel,
   BOOKING_ENDPOINT: cleanBookingUrl,
   BOOKING_WEBHOOK_URL: cleanBookingUrl,
   N8N_WEBHOOK_URL: cleanBookingUrl,
