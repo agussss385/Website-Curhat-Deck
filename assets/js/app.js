@@ -1,4 +1,4 @@
-// Helper AI Chat CurhatBuddy (OpenRouter + Gemini + fallback santai anak Polimedia)
+// Helper AI Chat CurhatBuddy (n8n + OpenRouter + Gemini + fallback santai anak Polimedia)
 function sanitizePlainChatText(text = "") {
   let clean = String(text || "");
 
@@ -216,6 +216,69 @@ function resolveWebhookEndpoint(cfg = {}) {
   return isPlaceholder ? "" : rawEndpoint;
 }
 
+async function fetchN8nChatResponse(chatMessages = [], cfg = {}, systemInstruction = "") {
+  const endpoint = String(
+    cfg.AI_CHAT_ENDPOINT ||
+      cfg.N8N_CHAT_WEBHOOK_URL ||
+      resolveWebhookEndpoint(cfg) ||
+      ""
+  )
+    .replace(/\s+/g, "")
+    .trim();
+
+  if (!endpoint || !/^https?:\/\//i.test(endpoint)) {
+    return "";
+  }
+
+  const cleanMessages = (Array.isArray(chatMessages) ? chatMessages : [])
+    .filter((m) => m && typeof m.text === "string" && m.text.trim() !== "")
+    .slice(-6)
+    .map((m) => ({
+      role: m.role === "user" ? "user" : "model",
+      text: m.text.trim()
+    }));
+
+  const lastUserText =
+    [...cleanMessages].reverse().find((m) => m.role === "user")?.text || "";
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({
+        event: "curhatbuddy_chat",
+        source: "curhatbuddy_chat",
+        message: lastUserText,
+        messages: cleanMessages,
+        systemInstruction
+      })
+    });
+
+    const rawText = await response.text().catch(() => "");
+    if (!response.ok) {
+      throw new Error(`n8n HTTP ${response.status}: ${rawText.slice(0, 140)}`);
+    }
+
+    let parsed = rawText;
+    try {
+      parsed = rawText ? JSON.parse(rawText) : "";
+    } catch (_) {}
+
+    const extracted = extractGeminiReplyText(parsed);
+    if (!extracted) {
+      throw new Error("Respons n8n kosong.");
+    }
+
+    return sanitizePlainChatText(extracted);
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 async function fetchOpenRouterResponse(chatMessages = [], cfg = {}, systemInstruction = "") {
   const apiKey = String(cfg.OPENROUTER_API_KEY || "").trim();
   if (!apiKey) return "";
@@ -332,6 +395,24 @@ Gaya komunikasi kamu:
     [...cleanMessages].reverse().find((m) => m.role === "user")?.text ||
     cleanMessages[cleanMessages.length - 1]?.text ||
     "";
+
+  const n8nEndpoint = String(
+    cfg.AI_CHAT_ENDPOINT ||
+      cfg.N8N_CHAT_WEBHOOK_URL ||
+      resolveWebhookEndpoint(cfg) ||
+      ""
+  ).trim();
+
+  if (n8nEndpoint) {
+    try {
+      const n8nReply = await fetchN8nChatResponse(cleanMessages, cfg, systemInstruction);
+      if (n8nReply) {
+        return n8nReply;
+      }
+    } catch (err) {
+      console.warn("n8n chat fallback triggered:", err);
+    }
+  }
 
   if (String(cfg.OPENROUTER_API_KEY || "").trim()) {
     try {
