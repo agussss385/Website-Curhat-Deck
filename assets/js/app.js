@@ -1,4 +1,4 @@
-// Helper AI Chat CurhatBuddy (Direct Gemini API + fallback santai anak Polimedia)
+// Helper AI Chat CurhatBuddy (OpenRouter / Hermes + Gemini + fallback santai anak Polimedia)
 function sanitizePlainChatText(text = "") {
   let clean = String(text || "");
 
@@ -217,6 +217,67 @@ function resolveWebhookEndpoint(cfg = {}) {
   return isPlaceholder ? "" : rawEndpoint;
 }
 
+async function fetchOpenRouterResponse(chatMessages = [], cfg = {}, systemInstruction = "") {
+  const apiKey = String(cfg.OPENROUTER_API_KEY || "").trim();
+  const model = String(
+    cfg.OPENROUTER_MODEL || "nousresearch/hermes-3-llama-3.1-70b"
+  ).trim();
+
+  if (!apiKey) return "";
+
+  const cleanMessages = (Array.isArray(chatMessages) ? chatMessages : [])
+    .filter((m) => m && typeof m.text === "string" && m.text.trim() !== "")
+    .slice(-6)
+    .map((m) => ({
+      role: m.role === "user" ? "user" : "assistant",
+      content: m.text.trim()
+    }));
+
+  const messages = [
+    { role: "system", content: systemInstruction },
+    ...cleanMessages
+  ];
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+  try {
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+        "HTTP-Referer":
+          typeof window !== "undefined" && window.location?.origin
+            ? window.location.origin
+            : "https://curhatdeck.vercel.app",
+        "X-Title": "CurhatDeck"
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        messages,
+        max_tokens: 600,
+        temperature: 0.8
+      })
+    });
+
+    const rawText = await response.text().catch(() => "");
+    if (!response.ok) {
+      throw new Error(`OpenRouter HTTP ${response.status}: ${rawText.slice(0, 140)}`);
+    }
+
+    const parsed = rawText ? JSON.parse(rawText) : {};
+    const extracted = extractGeminiReplyText(parsed);
+    if (!extracted) {
+      throw new Error("Respons OpenRouter kosong.");
+    }
+    return sanitizePlainChatText(extracted);
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 async function fetchGeminiResponse(chatMessages = []) {
   const cfg =
     typeof window !== "undefined" && window.CONFIG && typeof window.CONFIG === "object"
@@ -224,9 +285,6 @@ async function fetchGeminiResponse(chatMessages = []) {
       : typeof CONFIG !== "undefined" && typeof CONFIG === "object"
         ? CONFIG
         : {};
-
-  const apiKey = String(cfg.GEMINI_API_KEY || "").trim();
-  const model = String(cfg.GEMINI_MODEL || "gemini-3-flash-preview").trim();
 
   const defaultPolimediaSystemInstruction = `Kamu adalah CurhatBuddy di platform CurhatDeck, teman ngobrol santai untuk mahasiswa Polimedia (Politeknik Negeri Media Kreatif). Curhat di sini adalah ruang aman buat mencurahkan isi hati, unek-unek, capek, atau pikiran yang lagi menumpuk tanpa dihakimi.
 
@@ -255,6 +313,17 @@ Cara ngobrol kamu:
     [...cleanMessages].reverse().find((m) => m.role === "user")?.text ||
     cleanMessages[cleanMessages.length - 1]?.text ||
     "";
+
+  if (String(cfg.OPENROUTER_API_KEY || "").trim()) {
+    try {
+      return await fetchOpenRouterResponse(cleanMessages, cfg, systemInstruction);
+    } catch (err) {
+      console.warn("OpenRouter fallback triggered:", err);
+    }
+  }
+
+  const apiKey = String(cfg.GEMINI_API_KEY || "").trim();
+  const model = String(cfg.GEMINI_MODEL || "gemini-3-flash-preview").trim();
 
   if (!apiKey) {
     return buildLocalCurhatFallback(lastUserText, cleanMessages);
